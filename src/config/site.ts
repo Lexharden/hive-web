@@ -34,6 +34,11 @@ export interface AppInfo {
   id: AppId;
   name: string;
   repo: string; // owner/name: solo se usa para leer los releases, nunca se muestra
+  /**
+   * Repos donde se publicaron versiones antiguas. Sus releases se suman al historial y a las descargas. Si ya no se
+   * pueden leer (repo privado), se usa la copia de src/data/snapshot.json, sin enlaces de descarga.
+   */
+  legacyRepos?: string[];
   logo: string;
   role: string; // qué es, en tres o cuatro palabras
   tagline: string;
@@ -46,7 +51,9 @@ export const apps: Record<AppId, AppInfo> = {
   hiveshock: {
     id: 'hiveshock',
     name: 'HiveShock',
-    repo: 'Lexharden/HiveShock-Avalonia',
+    // Repo público solo de descargas: el del código (HiveShock-Avalonia) pasa a ser privado.
+    repo: 'Lexharden/HiveShock',
+    legacyRepos: ['Lexharden/HiveShock-Avalonia'],
     logo: '/img/hiveshock',
     role: 'Tu chat dentro del juego',
     tagline: 'Tu chat juega contigo.',
@@ -159,6 +166,10 @@ export const games: Game[] = [
 
 /** Builds publicados de un juego (vacío si solo viene como perfil dentro de HiveShock). */
 export const gameBuilds = (g: Game): GameBuild[] => g.builds ?? [];
+
+/** Repos antiguos de la app que publica en <repo> (vacío si no tiene). */
+export const legacyReposOf = (repo: string): string[] =>
+  Object.values(apps).find((a) => a.repo === repo)?.legacyRepos ?? [];
 
 /** Id estable de un build en /releases.json: el principal conserva el id del juego; los demás le añaden su etiqueta. */
 export const buildId = (g: Game, b: GameBuild): string =>

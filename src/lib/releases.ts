@@ -4,7 +4,7 @@
 import { classify, type Asset, type RawAsset } from './assets';
 import { renderMarkdown } from './markdown';
 import snapshotData from '../data/snapshot.json';
-import { gameBuilds, type Game, type GameBuild } from '../config/site';
+import { gameBuilds, legacyReposOf, type Game, type GameBuild } from '../config/site';
 
 export interface Release {
   tag: string;
@@ -95,10 +95,12 @@ async function load(repo: string): Promise<RepoReleases> {
     raw = await fromSnapshot(repo);
     source = 'snapshot';
   }
-  const releases = raw
-    .filter((r) => !r.draft && r.published_at)
-    .map(normalize)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const own = raw.filter((r) => !r.draft && r.published_at).map(normalize);
+  const tags = new Set(own.map((r) => r.tag));
+  const legacy = (await Promise.all(legacyReposOf(repo).map((old) => loadLegacy(old, repo)))).flat();
+  const releases = [...own, ...legacy.filter((r) => !tags.has(r.tag))].sort((a, b) =>
+    b.publishedAt.localeCompare(a.publishedAt),
+  );
   const latest = releases.find((r) => !r.prerelease);
   const pre = releases.find((r) => r.prerelease);
   return {
@@ -110,6 +112,22 @@ async function load(repo: string): Promise<RepoReleases> {
     totalDownloads: releases.reduce((n, r) => n + r.downloads, 0),
     source,
   };
+}
+
+/**
+ * Versiones publicadas en un repo antiguo de la app. Nunca tumba el build: si el repo ya no se puede leer (privado),
+ * se usa el snapshot, sin archivos (sus enlaces ya no funcionan) pero con sus notas y su número de descargas.
+ */
+async function loadLegacy(old: string, current: string): Promise<Release[]> {
+  try {
+    return (await fromGitHub(old)).filter((r) => !r.draft && r.published_at).map(normalize);
+  } catch (err) {
+    console.warn(`[releases] ${(err as Error).message}; historial de ${old} desde el snapshot.`);
+    return (await fromSnapshot(old))
+      .filter((r) => !r.draft && r.published_at)
+      .map(normalize)
+      .map((r) => ({ ...r, assets: [], url: `https://github.com/${current}/releases` }));
+  }
 }
 
 export function getReleases(repo: string): Promise<RepoReleases> {
