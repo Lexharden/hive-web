@@ -1,10 +1,15 @@
 // Actualiza src/data/snapshot.json con los releases reales de GitHub.
 // El snapshot solo se usa si GitHub no responde durante el build.
 // Uso: GITHUB_TOKEN=... npm run snapshot   (el token es opcional)
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+
+const file = new URL('../src/data/snapshot.json', import.meta.url);
+// Lo que ya había: un repo que ya no se puede leer (p. ej. HiveShock-Avalonia, ahora privado) conserva su copia.
+const previous = JSON.parse(await readFile(file, 'utf8').catch(() => '{}'));
 
 const repos = [
-  'Lexharden/HiveShock-Avalonia',
+  'Lexharden/HiveShock',
+  'Lexharden/HiveShock-Avalonia', // versiones antiguas de HiveShock (repo del código, privado)
   'Lexharden/HiveBuzz',
   'Lexharden/Shipwright-HiveShock',
   'Lexharden/2ship2harkinian-HiveShock',
@@ -21,7 +26,14 @@ for (const repo of repos) {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
-  if (!res.ok) throw new Error(`GitHub respondió ${res.status} para ${repo}`);
+  if (!res.ok) {
+    if (res.status === 404 && previous[repo]) {
+      out[repo] = previous[repo];
+      console.warn(`${repo}: no se puede leer (${res.status}); se conserva la copia anterior.`);
+      continue;
+    }
+    throw new Error(`GitHub respondió ${res.status} para ${repo}`);
+  }
   const releases = await res.json();
   out[repo] = releases.map((r) => ({
     tag_name: r.tag_name,
@@ -40,4 +52,4 @@ for (const repo of repos) {
   }));
   console.log(`${repo}: ${out[repo].length} releases`);
 }
-await writeFile(new URL('../src/data/snapshot.json', import.meta.url), JSON.stringify(out, null, 1) + '\n');
+await writeFile(file, JSON.stringify(out, null, 1) + '\n');
