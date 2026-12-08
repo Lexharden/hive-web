@@ -476,7 +476,8 @@ export const pt: Dict = {
     devs: 'Desenvolvedores',
     protocol: 'Protocolo',
     llms: 'llms.txt para a sua IA',
-    toGuide: 'Só quer usar o app? Leia o guia',
+    /** Selector entre las dos documentaciones, arriba del menú lateral. */
+    switcher: { label: 'Documentação', guide: 'Guia de uso', guideHint: 'Usar o app', sdk: 'SDK', sdkHint: 'Integrar um jogo' },
   },
   guide: {
     nav: 'Guia',
@@ -485,7 +486,6 @@ export const pt: Dict = {
     menu: 'Menu do guia',
     sections: { empezar: 'Começar', configurar: 'Configurar', directo: 'Ao vivo', mas: 'Mais' } as Record<string, string>,
     onlySpanish: 'Por enquanto esta página e suas capturas só estão em espanhol. Seu navegador pode traduzi-la; o app também está em português (Preferências → Idioma).',
-    toSdk: 'Programa? Deixe seu jogo compatível',
     ctaTitle: 'Primeira vez com o HiveShock?',
     ctaText: 'O guia leva você da primeira abertura à sua primeira live com efeitos, com capturas de cada tela.',
     ctaBtn: 'Ler o guia',
