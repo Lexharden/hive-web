@@ -1,33 +1,35 @@
 ---
-import Base from '../layouts/Base.astro';
-import DownloadPanel from '../components/DownloadPanel.astro';
-import Icon from '../components/Icon.astro';
-import { site } from '../config/site';
-import { gamesWithEffects } from '../lib/effects';
-import { getGameReleases, type BuildReleases } from '../lib/releases';
+import Base from '../../layouts/Base.astro';
+import DownloadPanel from '../../components/DownloadPanel.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../config/site';
+import { gamesWithEffects } from '../../lib/effects';
+import { getGameReleases, type BuildReleases } from '../../lib/releases';
+import { langParams, useI18n, localizeHtml, tr } from '../../i18n';
 
-const games = await gamesWithEffects();
+export const getStaticPaths = langParams;
+const { t, locale } = useI18n(Astro);
+const g_ = t.games;
+
+const games = (await gamesWithEffects()).map((g) => ({ ...g, ...tr(g, locale) }));
 const totalEffects = games.reduce((n, g) => n + g.effects, 0);
 const ports: Record<string, BuildReleases[]> = Object.fromEntries(
   await Promise.all(games.map(async (g) => [g.id, await getGameReleases(g)])),
 );
 ---
 <Base
-  title="Juegos compatibles"
-  description={`Juegos compatibles con HiveShock: ${games.map((g) => g.title).join(', ')}. ${totalEffects} efectos que tu live puede activar.`}
+  title={g_.title}
+  description={g_.description(games.map((g) => g.title).join(', '), totalEffects)}
 >
   <section class="intro honeycomb">
     <div class="wrap intro-inner">
-      <h1>Juegos compatibles</h1>
-      <p class="lead">
-        {games.length} juegos y {totalEffects} efectos que tu comunidad puede activar. La lista crece con ports y mods de
-        distintas consolas y de PC. Cada uno se conecta con HiveShock en tu propio equipo y le avisa cuando pierdes una vida.
-      </p>
+      <h1>{g_.title}</h1>
+      <p class="lead">{g_.lead(games.length, totalEffects)}</p>
       <div class="rom">
         <Icon name="shield" />
         <div>
-          <p><strong>No proporcionamos juegos, ROMs ni archivos con derechos de autor.</strong> Cada port te pide tu propia copia legal del juego y genera sus archivos a partir de ella.</p>
-          <p>Los ports y mods son proyectos de sus propias comunidades. Aquí solo se publica la conexión con HiveShock. <a href="/legal/#juegos">Leer el aviso legal</a></p>
+          <p set:html={g_.rom1} />
+          <p set:html={localizeHtml(g_.rom2, locale)} />
         </div>
       </div>
     </div>
@@ -40,29 +42,29 @@ const ports: Record<string, BuildReleases[]> = Object.fromEntries(
       return (
         <section class="game" id={g.id} aria-labelledby={`${g.id}-t`}>
           <div class="info">
-            <p class="count"><span class="num">{g.effects}</span> efectos</p>
+            <p class="count"><span class="num">{g.effects}</span> {g_.effects}</p>
             <h2 id={`${g.id}-t`}>{g.title}</h2>
-            <p class="port">Con {g.port}</p>
-            <p class="how"><strong>Para activarlo:</strong> {g.howTo}</p>
+            <p class="port">{g_.with(g.port)}</p>
+            <p class="how"><strong>{g_.howTo}</strong> {g.howTo}</p>
             <div class="samples">
-              <p class="muted small">Algunos efectos del perfil</p>
+              <p class="muted small">{g_.samples}</p>
               <ul>{g.sample.map((s) => <li>{s}</li>)}</ul>
             </div>
-            <p class="small credit">{g.port} es un proyecto de su comunidad, sin relación con los dueños del juego.</p>
+            <p class="small credit">{g_.credit(g.port)}</p>
           </div>
           <div class="get">
             {port && site.showPortDownloads ? (
               builds.map(({ build, data }) => (
                 <div class="build">
                   {builds.length > 1 && <h3 class="build-label">{build.label}</h3>}
-                  <DownloadPanel data={data} appName={`${g.port} con HiveShock`} note={g.install} />
+                  <DownloadPanel data={data} appName={g_.panelName(g.port)} note={g.install} />
                 </div>
               ))
             ) : (
               <div class="soon">
-                <h3>El perfil ya viene en HiveShock</h3>
-                <p class="muted">{port ? `Pide en Discord la versión de ${g.port} con HiveShock.` : `La versión de este ${g.kind} con HiveShock se anunciará en Discord en cuanto esté lista.`}</p>
-                <a class="btn" href={site.links.discord} target="_blank" rel="noopener"><Icon name="chat" /> Preguntar en Discord</a>
+                <h3>{g_.soonTitle}</h3>
+                <p class="muted">{port ? g_.askPort(g.port) : g_.soon(g.kind)}</p>
+                <a class="btn" href={site.links.discord} target="_blank" rel="noopener"><Icon name="chat" /> {g_.ask}</a>
               </div>
             )}
           </div>

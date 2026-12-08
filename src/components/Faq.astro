@@ -1,12 +1,14 @@
 ---
+import { useI18n, localizeHtml } from '../i18n';
 interface Props { items: Array<{ q: string; a: string }> }
 const { items } = Astro.props;
+const { locale } = useI18n(Astro);
 ---
 <div class="faq">
   {items.map((it) => (
     <details>
       <summary>{it.q}</summary>
-      <div class="a" set:html={it.a} />
+      <div class="a" set:html={localizeHtml(it.a, locale)} />
     </details>
   ))}
 </div>

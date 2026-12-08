@@ -2,44 +2,59 @@
 import Icon from './Icon.astro';
 import { site } from '../config/site';
 import { hiveMark } from '../lib/brand.js';
+import { useI18n, locales, localeMeta, localizePath, stripLocale } from '../i18n';
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const { t, locale, url } = useI18n(Astro);
+// Ruta sin prefijo de idioma, para marcar la sección activa y enlazar la misma página en otro idioma.
+const path = stripLocale(Astro.url.pathname).replace(/\/$/, '') || '/';
 const nav = [
   { href: '/hiveshock/', label: 'HiveShock' },
   { href: '/hivebuzz/', label: 'HiveBuzz' },
-  { href: '/juegos/', label: 'Juegos' },
-  { href: '/descargas/', label: 'Descargas' },
+  { href: '/juegos/', label: t.common.games },
+  { href: '/descargas/', label: t.common.downloads },
 ];
 const isActive = (href: string) => path === href.replace(/\/$/, '') || path.startsWith(href.replace(/\/$/, '') + '/');
+const langs = locales.map((l) => ({ code: l, ...localeMeta[l], href: localizePath(path === '/' ? '/' : `${path}/`, l) }));
 ---
 <header class="site-header">
   <div class="wrap bar">
-    <a class="brand" href="/" aria-label="Hive, inicio">
+    <a class="brand" href={url('/')} aria-label={t.common.homeLabel}>
       <span class="brand-mark" aria-hidden="true" set:html={hiveMark('hdr')} />
       <span>Hive</span>
     </a>
 
-    <nav class="nav" aria-label="Principal">
+    <nav class="nav" aria-label={t.common.mainNav}>
       {nav.map((n) => (
-        <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
+        <a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
       ))}
     </nav>
+
+    <details class="lang">
+      <summary aria-label={`${t.common.language}: ${localeMeta[locale].label}`}><Icon name="globe" /> <span>{localeMeta[locale].short}</span></summary>
+      <ul class="lang-panel" aria-label={t.common.language}>
+        {langs.map((l) => (
+          <li>
+            <a href={l.href} hreflang={l.hreflang} lang={l.htmlLang} aria-current={l.code === locale ? 'true' : undefined}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </details>
 
     <a class="btn btn--ghost discord" href={site.links.discord} target="_blank" rel="noopener">
       <Icon name="chat" /> Discord
     </a>
-    <a class="btn btn--ember support" href="/apoyar/" aria-current={isActive('/apoyar/') ? 'page' : undefined}>
-      <Icon name="heart" /> Apoyar
+    <a class="btn btn--ember support" href={url('/apoyar/')} aria-current={isActive('/apoyar/') ? 'page' : undefined}>
+      <Icon name="heart" /> {t.common.support}
     </a>
 
     <details class="menu">
-      <summary aria-label="Abrir menú"><Icon name="menu" /></summary>
+      <summary aria-label={t.common.openMenu}><Icon name="menu" /></summary>
       <div class="menu-panel">
         {nav.map((n) => (
-          <a href={n.href} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
+          <a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a>
         ))}
-        <a href="/apoyar/" aria-current={isActive('/apoyar/') ? 'page' : undefined}>Apoyar el proyecto</a>
-        <a href={site.links.discord} target="_blank" rel="noopener">Comunidad en Discord</a>
+        <a href={url('/apoyar/')} aria-current={isActive('/apoyar/') ? 'page' : undefined}>{t.common.supportProject}</a>
+        <a href={site.links.discord} target="_blank" rel="noopener">{t.common.discordCommunity}</a>
       </div>
     </details>
   </div>
@@ -55,7 +70,7 @@ const isActive = (href: string) => path === href.replace(/\/$/, '') || path.star
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
-  .bar { display: flex; align-items: center; gap: 28px; min-height: 68px; }
+  .bar { display: flex; align-items: center; gap: 20px; min-height: 68px; }
   .brand {
     display: inline-flex; align-items: center; gap: 10px;
     color: var(--paper); text-decoration: none;
@@ -72,7 +87,6 @@ const isActive = (href: string) => path === href.replace(/\/$/, '') || path.star
   .nav a[aria-current='page'], .menu-panel a[aria-current='page'] { color: var(--honey); }
   .discord, .support { min-height: 40px; padding: 6px 14px; font-size: var(--step--1); }
   .support { box-shadow: 0 4px 0 var(--ink); }
-  .bar { gap: 20px; }
   .menu { display: none; position: relative; }
   .menu summary {
     list-style: none; cursor: pointer; display: grid; place-items: center;
@@ -85,9 +99,26 @@ const isActive = (href: string) => path === href.replace(/\/$/, '') || path.star
     display: grid; gap: 2px; min-width: 220px; padding: 8px;
     background: var(--navy); border: var(--stroke); border-radius: var(--r); box-shadow: var(--lift-lg);
   }
+  .lang { position: relative; }
+  .lang summary {
+    list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 40px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line);
+    color: var(--mist); font-weight: 700; font-size: var(--step--1);
+  }
+  .lang summary::-webkit-details-marker { display: none; }
+  .lang summary:hover, .lang[open] summary { color: var(--paper); background: rgb(255 255 255 / 0.06); }
+  .lang summary :global(svg) { width: 18px; height: 18px; }
+  .lang-panel {
+    position: absolute; right: 0; top: calc(100% + 10px); z-index: 1;
+    list-style: none; margin: 0; display: grid; gap: 2px; min-width: 160px; padding: 8px;
+    background: var(--navy); border: var(--stroke); border-radius: var(--r); box-shadow: var(--lift-lg);
+  }
+  .lang-panel a { display: block; color: var(--mist); text-decoration: none; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
+  .lang-panel a:hover { color: var(--paper); background: rgb(255 255 255 / 0.06); }
+  .lang-panel a[aria-current] { color: var(--honey); }
   @media (max-width: 820px) {
     .nav, .discord { display: none; }
-    .support { margin-left: auto; }
+    .lang { margin-left: auto; }
     .menu { display: block; }
   }
 </style>

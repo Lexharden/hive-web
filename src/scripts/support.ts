@@ -1,5 +1,7 @@
 // Al pulsar una descarga, la descarga empieza normal y se abre un agradecimiento
 // con la invitación a apoyar. Como mucho una vez cada 10 minutos por visitante.
+import { ct } from './i18n';
+
 const dialog = document.querySelector<HTMLDialogElement>('[data-thanks]');
 const KEY = 'hive:thanks-at';
 
@@ -16,7 +18,7 @@ document.addEventListener('click', (ev) => {
   if (!link || !dialog || recentlyShown()) return;
   const panel = link.closest<HTMLElement>('[data-dl]');
   const app = dialog.querySelector('[data-thanks-app]');
-  if (app) app.textContent = panel?.dataset.app ?? 'la app';
+  if (app) app.textContent = panel?.dataset.app ?? ct.theApp;
   // Se deja correr la descarga y se abre el diálogo en el siguiente ciclo.
   setTimeout(() => {
     if (typeof dialog.showModal === 'function') dialog.showModal();
@@ -39,7 +41,7 @@ document.addEventListener('click', async (ev) => {
   try {
     await navigator.clipboard.writeText(text);
     btn.dataset.copied = '';
-    btn.textContent = 'Copiada';
+    btn.textContent = btn.dataset.copiedLabel ?? ct.copied;
   } catch {
     const target = document.getElementById(btn.dataset.copyTarget || '');
     if (target) {
@@ -49,7 +51,7 @@ document.addEventListener('click', async (ev) => {
       sel?.removeAllRanges();
       sel?.addRange(range);
     }
-    btn.textContent = 'Selecciónala y cópiala';
+    btn.textContent = btn.dataset.fallbackLabel ?? ct.selectCopy;
   }
   setTimeout(() => {
     delete btn.dataset.copied;

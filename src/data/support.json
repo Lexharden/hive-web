@@ -7,12 +7,28 @@
     "paypal": {
       "label": "PayPal",
       "href": "https://paypal.me/yafel789",
-      "text": "Con tu cuenta de PayPal o tarjeta, desde cualquier país."
+      "text": "Con tu cuenta de PayPal o tarjeta, desde cualquier país.",
+      "i18n": {
+        "en": {
+          "text": "With your PayPal account or a card, from any country."
+        },
+        "pt": {
+          "text": "Com a sua conta PayPal ou cartão, de qualquer país."
+        }
+      }
     },
     "kofi": {
       "label": "Ko-fi",
       "href": "https://ko-fi.com/yafel",
-      "text": "Una vez o cada mes. Si marcas tu donación como pública, apareces solo en el muro."
+      "text": "Una vez o cada mes. Si marcas tu donación como pública, apareces solo en el muro.",
+      "i18n": {
+        "en": {
+          "text": "Once or monthly. If you mark your donation as public, you appear on the wall automatically."
+        },
+        "pt": {
+          "text": "Uma vez ou todo mês. Se marcar sua doação como pública, você aparece sozinho no mural."
+        }
+      }
     },
     "spei": {
       "label": "Transferencia SPEI",
@@ -28,29 +44,79 @@
           "bank": "Banco Azteca",
           "clabe": "127180016806432070"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "label": "SPEI bank transfer",
+          "text": "From Mexico, no fees: the full amount arrives."
+        },
+        "pt": {
+          "label": "Transferência SPEI",
+          "text": "Do México, sem taxas: o apoio chega completo."
+        }
+      }
     }
   },
   "work": [
     {
       "icon": "code",
       "title": "Desarrollo",
-      "text": "Funciones nuevas en HiveShock y HiveBuzz y nuevos juegos con su perfil de efectos, enemigos y regalos de ejemplo."
+      "text": "Funciones nuevas en HiveShock y HiveBuzz y nuevos juegos con su perfil de efectos, enemigos y regalos de ejemplo.",
+      "i18n": {
+        "en": {
+          "title": "Development",
+          "text": "New features in HiveShock and HiveBuzz and new games with their profile of effects, enemies and sample gifts."
+        },
+        "pt": {
+          "title": "Desenvolvimento",
+          "text": "Funções novas no HiveShock e no HiveBuzz e novos jogos com seu perfil de efeitos, inimigos e presentes de exemplo."
+        }
+      }
     },
     {
       "icon": "game",
       "title": "Pruebas",
-      "text": "Cada versión la pruebo antes de publicarla en Windows, macOS, Linux y Android, y en directo con cada port."
+      "text": "Cada versión la pruebo antes de publicarla en Windows, macOS, Linux y Android, y en directo con cada port.",
+      "i18n": {
+        "en": {
+          "title": "Testing",
+          "text": "I test every release on Windows, macOS, Linux and Android before publishing it, and live with each port."
+        },
+        "pt": {
+          "title": "Testes",
+          "text": "Testo cada versão antes de publicá-la no Windows, macOS, Linux e Android, e ao vivo com cada port."
+        }
+      }
     },
     {
       "icon": "chat",
       "title": "Soporte",
-      "text": "Respondo dudas y reportes en Discord y corrijo lo que falla en la siguiente versión."
+      "text": "Respondo dudas y reportes en Discord y corrijo lo que falla en la siguiente versión.",
+      "i18n": {
+        "en": {
+          "title": "Support",
+          "text": "I answer questions and reports on Discord and fix what breaks in the next release."
+        },
+        "pt": {
+          "title": "Suporte",
+          "text": "Respondo dúvidas e relatos no Discord e corrijo o que falha na próxima versão."
+        }
+      }
     },
     {
       "icon": "refresh",
       "title": "Mantenimiento",
-      "text": "Cuando TikTok, Twitch o un port cambian algo, las apps dejan de funcionar. Arreglarlo rápido también es parte del trabajo."
+      "text": "Cuando TikTok, Twitch o un port cambian algo, las apps dejan de funcionar. Arreglarlo rápido también es parte del trabajo.",
+      "i18n": {
+        "en": {
+          "title": "Maintenance",
+          "text": "When TikTok, Twitch or a port changes something, the apps stop working. Fixing it quickly is part of the job too."
+        },
+        "pt": {
+          "title": "Manutenção",
+          "text": "Quando o TikTok, a Twitch ou um port mudam algo, os apps param de funcionar. Consertar rápido também faz parte do trabalho."
+        }
+      }
     }
   ],
   "tiers": [
@@ -61,7 +127,25 @@
       "perks": [
         "Tu nombre y tus canales en el muro de donadores",
         "Rol de donador en Discord"
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "name": "Bee",
+          "when": "A one-time donation, any amount",
+          "perks": [
+            "Your name and channels on the donor wall",
+            "Donor role on Discord"
+          ]
+        },
+        "pt": {
+          "name": "Abelha",
+          "when": "Uma doação, de qualquer valor",
+          "perks": [
+            "Seu nome e seus canais no mural de doadores",
+            "Cargo de doador no Discord"
+          ]
+        }
+      }
     },
     {
       "id": "obrera",
@@ -72,7 +156,27 @@
         "Acceso anticipado a versiones de prueba",
         "Canal privado para proponer efectos"
       ],
-      "featured": true
+      "featured": true,
+      "i18n": {
+        "en": {
+          "name": "Worker",
+          "when": "Monthly support",
+          "perks": [
+            "Everything in Bee",
+            "Early access to beta versions",
+            "Private channel to suggest effects"
+          ]
+        },
+        "pt": {
+          "name": "Operária",
+          "when": "Apoio todo mês",
+          "perks": [
+            "Tudo do nível Abelha",
+            "Acesso antecipado às versões de teste",
+            "Canal privado para propor efeitos"
+          ]
+        }
+      }
     },
     {
       "id": "reina",
@@ -82,9 +186,30 @@
         "Tu logo o tu canal destacado en esta página",
         "Mención en las notas de cada versión",
         "Contacto directo para colaboraciones"
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "name": "Queen",
+          "when": "Brand, team or creator sponsorship",
+          "perks": [
+            "Your logo or channel featured on this page",
+            "A mention in every release’s notes",
+            "Direct contact for collaborations"
+          ]
+        },
+        "pt": {
+          "name": "Rainha",
+          "when": "Patrocínio de marca, equipe ou criador",
+          "perks": [
+            "Seu logo ou seu canal em destaque nesta página",
+            "Menção nas notas de cada versão",
+            "Contato direto para colaborações"
+          ]
+        }
+      }
     }
   ],
   "sponsors": [],
-  "_sponsors": "Ejemplo: { \"name\": \"Marca\", \"url\": \"https://...\", \"logo\": \"/img/sponsors/marca.png\" }"
+  "_sponsors": "Ejemplo: { \"name\": \"Marca\", \"url\": \"https://...\", \"logo\": \"/img/sponsors/marca.png\" }",
+  "_i18n": "Cada texto va en español; \"i18n\": { \"en\": {...}, \"pt\": {...} } lo traduce. Lo que falte se muestra en español."
 }

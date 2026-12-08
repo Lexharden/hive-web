@@ -2,9 +2,12 @@
 import Icon from './Icon.astro';
 import type { AppInfo } from '../config/site';
 import type { RepoReleases } from '../lib/releases';
+import { useI18n, tr } from '../i18n';
 
 interface Props { app: AppInfo; data: RepoReleases; points: string[]; tone: 'ember' | 'honey' }
-const { app, data, points, tone } = Astro.props;
+const { app: rawApp, data, points, tone } = Astro.props;
+const { t, locale, url } = useI18n(Astro);
+const app = tr(rawApp, locale);
 const rel = data.latest;
 ---
 <article class={`app app--${tone}`}>
@@ -26,8 +29,8 @@ const rel = data.latest;
     {points.map((p) => <li><Icon name="check" /> <span>{p}</span></li>)}
   </ul>
   <div class="btn-row">
-    <a class={`btn ${tone === 'ember' ? 'btn--ember' : 'btn--honey'}`} href={`/${app.id}/#descargar`}><Icon name="download" /> Descargar</a>
-    <a class="btn btn--ghost" href={`/${app.id}/`}>Ver qué hace</a>
+    <a class={`btn ${tone === 'ember' ? 'btn--ember' : 'btn--honey'}`} href={url(`/${app.id}/#descargar`)}><Icon name="download" /> {t.appCard.download}</a>
+    <a class="btn btn--ghost" href={url(`/${app.id}/`)}>{t.appCard.more}</a>
   </div>
 </article>
 

@@ -6,6 +6,7 @@
 //   5 clics en el logo     descarga eléctrica de HiveShock (en la portada)
 //   clics en los logos de las apps: salen abejas; a la séptima, colmena enfadada
 //   pausa (P) en la consola del inicio
+import { ct, pagePath } from './i18n';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- Avisos ----------
@@ -67,7 +68,7 @@ export function shock() {
     document.documentElement.classList.add('egg-shock');
     setTimeout(() => document.documentElement.classList.remove('egg-shock'), 900);
   }
-  toast('¡Shock!', 'Tu chat acaba de mandarte un rayo.');
+  toast(...ct.shock);
 }
 
 // ---------- Códigos de teclado ----------
@@ -75,10 +76,10 @@ const konami = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'ar
 const words: Record<string, () => void> = {
   iddqd: () => {
     document.documentElement.classList.toggle('egg-god');
-    toast('Modo dios', document.documentElement.classList.contains('egg-god') ? 'Ningún regalo puede tocarte.' : 'Vuelves a ser mortal.');
+    toast(ct.god, document.documentElement.classList.contains('egg-god') ? ct.godOn : ct.godOff);
   },
-  hesoyam: () => toast('Truco activado', 'Salud, armadura y $250 000. Las abejas no aceptan efectivo.'),
-  idkfa: () => toast('Todas las llaves', 'Y todos los efectos de HiveShock, sin pagar nada.'),
+  hesoyam: () => toast(...ct.hesoyam),
+  idkfa: () => toast(...ct.idkfa),
 };
 let keys: string[] = [];
 let typed = '';
@@ -90,7 +91,7 @@ window.addEventListener('keydown', (e) => {
   if (keys.join() === konami.join()) {
     keys = [];
     swarm();
-    toast('+30 vidas', 'Código Konami aceptado. La colmena te cubre.');
+    toast(...ct.konami);
   }
   if (k.length === 1) {
     typed = (typed + k).slice(-12);
@@ -108,7 +109,7 @@ const brand = document.querySelector<HTMLAnchorElement>('.brand');
 let brandClicks = 0;
 let brandTimer = 0;
 brand?.addEventListener('click', (e) => {
-  if (location.pathname !== '/') return; // en otras páginas el logo solo lleva al inicio
+  if (pagePath() !== '/') return; // en otras páginas el logo solo lleva al inicio
   e.preventDefault();
   brandClicks++;
   clearTimeout(brandTimer);
@@ -135,7 +136,7 @@ document.querySelectorAll<HTMLElement>('[data-egg-hive]').forEach((logo) => {
     logoClicks++;
     if (logoClicks === 7) {
       swarm(30);
-      toast('¡Colmena enfadada!', 'Deja de picar el panal o te ganas un efecto.');
+      toast(...ct.angry);
       if (logo.dataset.eggHive === 'hiveshock') shock();
       logoClicks = 0;
     }
@@ -144,7 +145,7 @@ document.querySelectorAll<HTMLElement>('[data-egg-hive]').forEach((logo) => {
 
 // ---------- Para quien abre la consola ----------
 console.log(
-  '%c⬢ Hive %c\n¿Abriste la consola? Ya eres de los nuestros.\nPrueba ↑ ↑ ↓ ↓ ← → ← → B A en cualquier página.\nReporta bugs en Discord y gánate el rol de tester.',
+  `%c⬢ Hive %c\n${ct.consoleHello}`,
   'background:#fcca2f;color:#06142b;font:700 16px sans-serif;padding:4px 10px;border-radius:6px',
   'color:#a7bbd9;font:13px sans-serif',
 );

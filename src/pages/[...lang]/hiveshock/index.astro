@@ -1,0 +1,127 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductHero from '../../../components/ProductHero.astro';
+import FeatureGrid from '../../../components/FeatureGrid.astro';
+import GameGrid from '../../../components/GameGrid.astro';
+import LatestNotes from '../../../components/LatestNotes.astro';
+import Icon from '../../../components/Icon.astro';
+import { apps, site } from '../../../config/site';
+import { getReleases } from '../../../lib/releases';
+import { softwareJsonLd } from '../../../lib/seo';
+import { langParams, useI18n, localizeHtml } from '../../../i18n';
+
+export const getStaticPaths = langParams;
+
+const { t, locale } = useI18n(Astro);
+const p = t.hiveshock;
+const app = apps.hiveshock;
+const data = await getReleases(app.repo);
+
+// [texto, PC, Android]: true = sí; un texto = disponible con esa condición.
+const support = ([
+  [true, true],
+  [true, true],
+  [true, true],
+  [true, true],
+  [true, false],
+  [p.windowsOnly, false],
+] as const).map(([pc, an], i) => [p.table[i], pc, an] as const);
+---
+<Base title="HiveShock" description={p.description} image="/img/og-hiveshock.png" jsonLd={softwareJsonLd(app, data, locale)}>
+  <ProductHero app={app} data={data} lead={p.lead} note={p.note} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{p.featuresTitle}</h2>
+        <p>{p.featuresText}</p>
+      </div>
+      <FeatureGrid items={p.features} />
+    </div>
+  </section>
+
+  <section class="section section--band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{p.gamesTitle}</h2>
+        <p>{p.gamesText}</p>
+      </div>
+      <GameGrid />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{p.platformsTitle}</h2>
+        <p>{p.platformsText}</p>
+      </div>
+      <div class="table-wrap">
+        <table class="support">
+          <thead>
+            <tr><th scope="col">{p.tableFeature}</th><th scope="col">{p.tableDesktop}</th><th scope="col">Android</th></tr>
+          </thead>
+          <tbody>
+            {support.map(([f, pc, an]) => (
+              <tr>
+                <th scope="row">{f}</th>
+                <td>{pc === true ? <span class="yes"><Icon name="check" label={t.common.yes} /></span> : pc}</td>
+                <td>{an === true ? <span class="yes"><Icon name="check" label={t.common.yes} /></span> : <span class="no">{t.common.no}</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="android" id="android">
+        <div class="android-copy">
+          <h3>{p.androidTitle}</h3>
+          <p class="muted">{p.androidText}</p>
+          <a class="btn btn--honey" href="#descargar">{p.androidBtn}</a>
+        </div>
+        <ol class="android-steps">
+          {p.androidSteps.map((st) => <li set:html={localizeHtml(st, locale)} />)}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--band">
+    <div class="wrap">
+      <LatestNotes data={data} versionsHref="/hiveshock/versiones/" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap closing">
+      <h2>{p.closingTitle}</h2>
+      <p class="lead">{p.closingText}</p>
+      <a class="btn btn--honey btn--big" href={site.links.discord} target="_blank" rel="noopener"><Icon name="chat" /> {t.common.enterDiscord}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); }
+  .support { width: 100%; border-collapse: collapse; min-width: 560px; }
+  .support th, .support td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .support tbody tr:last-child > * { border-bottom: 0; }
+  .support thead th { background: var(--ink); color: var(--mist); font-size: var(--step--1); font-weight: 700; }
+  .support tbody th { font-weight: 600; }
+  .support td { color: var(--mist); }
+  .yes :global(svg) { width: 22px; height: 22px; color: var(--honey); }
+  .no { color: var(--mist); opacity: 0.8; }
+  .closing { display: grid; gap: 16px; justify-items: start; }
+  .android {
+    display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 48px);
+    margin-top: clamp(36px, 5vw, 56px); padding: clamp(20px, 3vw, 32px);
+    background: var(--navy); border: var(--stroke); border-radius: var(--r-lg); box-shadow: var(--lift-lg);
+    scroll-margin-top: 90px;
+  }
+  .android-copy { display: grid; gap: 12px; align-content: start; justify-items: start; }
+  .android-copy h3 { font-size: var(--step-2); }
+  .android-steps { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; color: #d8e2f1; }
+  .android-steps li::marker { color: var(--honey); font-weight: 800; }
+  .android-steps strong { color: var(--paper); }
+  @media (max-width: 800px) { .android { grid-template-columns: 1fr; } }
+</style>

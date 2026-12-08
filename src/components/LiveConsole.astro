@@ -1,28 +1,36 @@
 ---
 // Simulación del puente de HiveShock: lo que llega del live y el efecto que provoca.
-// Los regalos y efectos salen de los perfiles reales incluidos en la app.
-const feed = [
-  { game: 'Twilight Princess', user: 'Ximezzle', src: 'TikTok', gift: 'Perfume', n: 2, fx: 'Botas de hierro' },
-  { game: 'Twilight Princess', user: 'EspartaGames', src: 'Twitch', gift: 'Follow', n: 1, fx: 'Llena el farol' },
-  { game: 'Twilight Princess', user: 'Oscar', src: 'TikTok', gift: 'Ballena', n: 1, fx: 'Reinicio de partida', big: true },
-  { game: "Majora's Mask", user: 'ralbat_', src: 'TikTok', gift: 'Capybara', n: 1, fx: 'Stick invertido 20 s' },
-  { game: "Majora's Mask", user: 'insomnia', src: 'TikTok', gift: 'GG', n: 3, fx: 'Enemigo aleatorio' },
+// Los regalos y efectos salen de los perfiles reales incluidos en la app. `i18n` traduce efecto y regalo.
+import { useI18n, type Locale } from '../i18n';
+
+type Tx = Partial<Record<Exclude<Locale, 'es'>, { fx?: string; gift?: string }>>;
+const feed: Array<{ game: string; user: string; src: string; gift: string; n: number; fx: string; big?: boolean; i18n?: Tx }> = [
+  { game: 'Twilight Princess', user: 'Ximezzle', src: 'TikTok', gift: 'Perfume', n: 2, fx: 'Botas de hierro', i18n: { en: { fx: 'Iron Boots' }, pt: { fx: 'Botas de ferro' } } },
+  { game: 'Twilight Princess', user: 'EspartaGames', src: 'Twitch', gift: 'Follow', n: 1, fx: 'Llena el farol', i18n: { en: { fx: 'Refill the lantern' }, pt: { fx: 'Encher a lanterna' } } },
+  { game: 'Twilight Princess', user: 'Oscar', src: 'TikTok', gift: 'Ballena', n: 1, fx: 'Reinicio de partida', big: true, i18n: { en: { gift: 'Whale', fx: 'Game reset' }, pt: { gift: 'Baleia', fx: 'Reinício da partida' } } },
+  { game: "Majora's Mask", user: 'ralbat_', src: 'TikTok', gift: 'Capybara', n: 1, fx: 'Stick invertido 20 s', i18n: { en: { fx: 'Inverted stick 20 s' }, pt: { fx: 'Analógico invertido 20 s' } } },
+  { game: "Majora's Mask", user: 'insomnia', src: 'TikTok', gift: 'GG', n: 3, fx: 'Enemigo aleatorio', i18n: { en: { fx: 'Random enemy' }, pt: { fx: 'Inimigo aleatório' } } },
   { game: "Majora's Mask", user: 'Mint Kookie', src: 'Twitch', gift: '500 bits', n: 1, fx: 'x20 Gibdo' },
-  { game: 'Super Mario 64', user: 'el_pinchiviejo', src: 'TikTok', gift: 'Rosa', n: 5, fx: 'Cáscara de plátano' },
-  { game: 'Super Mario 64', user: 'Guz', src: 'TikTok', gift: 'Money Gun', n: 1, fx: 'Hongo venenoso' },
-  { game: 'Super Mario 64', user: 'TheMaximusGT', src: 'Twitch', gift: '!bobomb', n: 1, fx: 'Un Bob-omb' },
+  { game: 'Super Mario 64', user: 'el_pinchiviejo', src: 'TikTok', gift: 'Rosa', n: 5, fx: 'Cáscara de plátano', i18n: { en: { gift: 'Rose', fx: 'Banana peel' }, pt: { fx: 'Casca de banana' } } },
+  { game: 'Super Mario 64', user: 'Guz', src: 'TikTok', gift: 'Money Gun', n: 1, fx: 'Hongo venenoso', i18n: { en: { fx: 'Poison mushroom' }, pt: { fx: 'Cogumelo venenoso' } } },
+  { game: 'Super Mario 64', user: 'TheMaximusGT', src: 'Twitch', gift: '!bobomb', n: 1, fx: 'Un Bob-omb', i18n: { en: { fx: 'A Bob-omb' }, pt: { fx: 'Um Bob-omb' } } },
   { game: 'Ocarina of Time', user: 'Karhrilys', src: 'TikTok', gift: 'Doughnut', n: 1, fx: 'Dark Link' },
-  { game: 'Ocarina of Time', user: 'Daemon Azael', src: 'TikTok', gift: 'Super Popular', n: 1, fx: '+10 rupias' },
-  { game: 'Ocarina of Time', user: 'insomnia', src: 'TikTok', gift: 'Heart Me', n: 4, fx: 'Cura 1 corazón' },
+  { game: 'Ocarina of Time', user: 'Daemon Azael', src: 'TikTok', gift: 'Super Popular', n: 1, fx: '+10 rupias', i18n: { en: { fx: '+10 rupees' } } },
+  { game: 'Ocarina of Time', user: 'insomnia', src: 'TikTok', gift: 'Heart Me', n: 4, fx: 'Cura 1 corazón', i18n: { en: { fx: 'Heal 1 heart' }, pt: { fx: 'Cura 1 coração' } } },
 ];
-const first = feed.slice(0, 3);
+const { t, locale } = useI18n(Astro);
+const c = t.console;
+const local = feed.map(({ i18n, ...e }) => ({ ...e, ...(locale !== 'es' ? i18n?.[locale] : undefined) }));
+const what = (e: (typeof local)[number]) =>
+  e.gift === 'Follow' ? c.followed : e.gift.startsWith('!') ? `${c.wrote} ${e.gift}` : `${c.sent} ${e.gift} ×${e.n}`;
+const first = local.slice(0, 3);
 const tint = (s: string) => ['#fcca2f', '#cf4c28', '#7fb2ff', '#8be0b4', '#f59cc8'][[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % 5];
 ---
-<div class="console" data-console aria-label="Ejemplo de HiveShock en un live">
+<div class="console" data-console aria-label={c.label}>
   <div class="console-top">
-    <span class="on-air"><span class="live-dot"></span> En vivo</span>
+    <span class="on-air"><span class="live-dot"></span> {c.live}</span>
     <span class="game" data-game>{first[0].game}</span>
-    <span class="viewers">HiveShock conectado</span>
+    <span class="viewers">{c.connected}</span>
   </div>
   <ol class="feed" data-feed aria-live="off">
     {first.slice().reverse().map((e) => (
@@ -30,15 +38,15 @@ const tint = (s: string) => ['#fcca2f', '#cf4c28', '#7fb2ff', '#8be0b4', '#f59cc
         <span class="hex" style={`--t:${tint(e.user)}`}>{e.user[0].toUpperCase()}</span>
         <span class="who">
           <strong>{e.user}</strong>
-          <span class="what">{e.gift === 'Follow' ? 'te siguió' : e.gift.startsWith('!') ? `escribió ${e.gift}` : `envió ${e.gift} ×${e.n}`}<span class="src">{e.src}</span></span>
+          <span class="what">{what(e)}<span class="src">{e.src}</span></span>
         </span>
         <span class="fx">{e.fx}</span>
       </li>
     ))}
   </ol>
-  <p class="console-foot">Simulación con nombres de nuestra comunidad y los perfiles reales de HiveShock</p>
-  <p class="paused" data-paused hidden>Pausa</p>
-  <script type="application/json" data-feed-src set:html={JSON.stringify(feed.map((e) => ({ ...e, t: tint(e.user) })))} />
+  <p class="console-foot">{c.foot}</p>
+  <p class="paused" data-paused hidden>{c.paused}</p>
+  <script type="application/json" data-feed-src set:html={JSON.stringify(local.map((e) => ({ ...e, what: what(e), t: tint(e.user) })))} />
 </div>
 
 <script>
@@ -73,7 +81,7 @@ const tint = (s: string) => ['#fcca2f', '#cf4c28', '#7fb2ff', '#8be0b4', '#f59cc
       name.textContent = e.user;
       const what = document.createElement('span');
       what.className = 'what';
-      what.textContent = e.gift === 'Follow' ? 'te siguió' : e.gift.startsWith('!') ? `escribió ${e.gift}` : `envió ${e.gift} ×${e.n}`;
+      what.textContent = e.what;
       const src = document.createElement('span');
       src.className = 'src';
       src.textContent = e.src;

@@ -1,8 +1,9 @@
 ---
 import Icon from './Icon.astro';
 import type { RepoReleases } from '../lib/releases';
-import { byPlatform, formatDate, formatSize, platformNames, type Platform } from '../lib/assets';
+import { assetLabel, byPlatform, formatDate, formatSize, platformNames, type Platform } from '../lib/assets';
 import { site } from '../config/site';
+import { useI18n, localizeHtml } from '../i18n';
 
 interface Props {
   data: RepoReleases;
@@ -12,24 +13,27 @@ interface Props {
   support?: boolean; // franja de apoyo al pie del panel
 }
 const { data, appName, versionsHref, note, support = true } = Astro.props;
+const { t, locale, meta, url } = useI18n(Astro);
 const rel = data.latest ?? data.releases[0];
 const groups = rel ? byPlatform(rel.assets) : {};
 const platforms = (['windows', 'macos', 'linux', 'android'] as Platform[]).filter((p) => groups[p]?.length);
 const checksum = rel?.assets.find((a) => a.kind === 'checksum');
 const has = (p: Platform, arch: string) => groups[p]?.some((a) => a.arch === arch) ?? false;
 const primaryNote: Record<Platform, string> = {
-  windows: 'Windows 10 y 11, 64 bits',
-  macos: has('macos', 'x64') ? 'Para Apple Silicon. ¿Mac con Intel? Está abajo.' : 'La primera vez, ábrelo con clic derecho y Abrir.',
-  linux: has('linux', 'arm64') ? 'x64. También hay versión ARM64 abajo.' : 'Linux x64.',
-  android: 'Para el teléfono. Permite instalar apps de origen desconocido.',
+  windows: t.dl.windowsNote,
+  macos: has('macos', 'x64') ? t.dl.macArmNote : t.dl.macNote,
+  linux: has('linux', 'arm64') ? t.dl.linuxArmNote : t.dl.linuxNote,
+  android: t.dl.androidNote,
 };
+const label = (a: Parameters<typeof assetLabel>[0]) => assetLabel(a, t.assets);
+const size = (n: number) => formatSize(n, locale);
 ---
 {rel ? (
   <div class="dl" data-dl data-app={appName} data-repo={data.repo} data-tag={rel.tag} data-published={rel.publishedAt}>
     <div class="dl-head">
       <span class="chip chip--honey" data-version>v{rel.version}</span>
-      <span class="muted small">Publicada el <span data-date>{formatDate(rel.publishedAt)}</span></span>
-      <span class="chip" data-fresh hidden>Recién publicada</span>
+      <span class="muted small">{t.dl.published} <span data-date>{formatDate(rel.publishedAt, meta.dateLocale)}</span></span>
+      <span class="chip" data-fresh hidden>{t.dl.fresh}</span>
     </div>
 
     <div class="primary">
@@ -40,17 +44,17 @@ const primaryNote: Record<Platform, string> = {
             <a class="btn btn--honey btn--big" href={a.url} data-key={a.key} data-download rel="nofollow">
               <Icon name="download" />
               <span>
-                Descargar para {platformNames[p]}
-                <span class="btn-sub">{a.label}, <span data-size>{formatSize(a.size)}</span></span>
+                {t.dl.downloadFor(platformNames[p])}
+                <span class="btn-sub">{label(a)}, <span data-size>{size(a.size)}</span></span>
               </span>
             </a>
             <p class="muted small">{primaryNote[p]}</p>
           </div>
         );
       })}
-      {note && <p class="note small" set:html={note} />}
+      {note && <p class="note small" set:html={localizeHtml(note, locale)} />}
       <p class="unsupported small" data-unsupported hidden>
-        {appName} no tiene versión para este dispositivo. Ábrelo desde tu computadora para descargarlo.
+        {t.dl.unsupported(appName)}
       </p>
     </div>
 
@@ -61,8 +65,8 @@ const primaryNote: Record<Platform, string> = {
           <ul>
             {groups[p]!.map((a) => (
               <li>
-                <a href={a.url} data-key={a.key} data-download rel="nofollow">{a.label}</a>
-                <span class="size" data-size>{formatSize(a.size)}</span>
+                <a href={a.url} data-key={a.key} data-download rel="nofollow">{label(a)}</a>
+                <span class="size" data-size>{size(a.size)}</span>
               </li>
             ))}
           </ul>
@@ -71,30 +75,28 @@ const primaryNote: Record<Platform, string> = {
     </div>
 
     <div class="dl-foot small">
-      {versionsHref && <a href={`${versionsHref}#${rel.tag}`}>Qué cambió</a>}
-      {checksum && <a href={checksum.url} data-key={checksum.key} rel="nofollow">Sumas SHA-256</a>}
-      {versionsHref && <a href={versionsHref}>Versiones anteriores</a>}
+      {versionsHref && <a href={url(`${versionsHref}#${rel.tag}`)}>{t.dl.whatChanged}</a>}
+      {checksum && <a href={checksum.url} data-key={checksum.key} rel="nofollow">{t.dl.checksums}</a>}
+      {versionsHref && <a href={url(versionsHref)}>{t.dl.older}</a>}
       {data.latestPre && versionsHref && (
-        <a href={`${versionsHref}#${data.latestPre.tag}`} class="pre">Versión de prueba: v{data.latestPre.version}</a>
+        <a href={url(`${versionsHref}#${data.latestPre.tag}`)} class="pre">{t.dl.pre(data.latestPre.version)}</a>
       )}
     </div>
 
-    <p class="legal-note small">
-      Al descargar aceptas el <a href="/legal/">aviso legal</a>. Usas el programa bajo tu propia responsabilidad.
-    </p>
+    <p class="legal-note small" set:html={localizeHtml(t.dl.legal, locale)} />
 
     {support && (
       <div class="support">
         <span class="support-hex" aria-hidden="true"><Icon name="heart" /></span>
-        <p><strong>Gratis, sin anuncios ni límites.</strong> {appName} lo hace una sola persona. Si te sirve en tus lives, tu apoyo lo mantiene así.</p>
-        <a class="btn btn--ember support-btn" href="/apoyar/#donar">Donar</a>
+        <p set:html={t.dl.supportText(appName)} />
+        <a class="btn btn--ember support-btn" href={url('/apoyar/#donar')}>{t.dl.donate}</a>
       </div>
     )}
   </div>
 ) : (
   <div class="dl dl--empty">
-    <p>Todavía no hay versiones publicadas de {appName}.</p>
-    <a class="btn" href={site.links.discord} target="_blank" rel="noopener">Recibir el aviso en Discord</a>
+    <p>{t.dl.empty(appName)}</p>
+    <a class="btn" href={site.links.discord} target="_blank" rel="noopener">{t.dl.notify}</a>
   </div>
 )}
 

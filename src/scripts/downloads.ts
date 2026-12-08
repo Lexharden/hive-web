@@ -3,6 +3,7 @@
 // 2. Preguntar al servidor de descargas (API de GitHub) si hay un release más nuevo que el del último build y,
 //    si lo hay, actualizar versión, fecha y enlaces sin esperar al redeploy.
 import { classify, formatDate, formatSize, type Platform } from '../lib/assets';
+import { ct } from './i18n';
 
 function detectPlatform(): Platform {
   const ua = navigator.userAgent;
@@ -71,10 +72,10 @@ async function refresh(panel: HTMLElement) {
     }
     link.href = a.url;
     const size = row.querySelector<HTMLElement>('[data-size]');
-    if (size) size.textContent = formatSize(a.size);
+    if (size) size.textContent = formatSize(a.size, ct.locale);
   });
   panel.querySelectorAll<HTMLElement>('[data-version]').forEach((el) => (el.textContent = rel.tag_name.startsWith('v') ? rel.tag_name : `v${rel.tag_name}`));
-  panel.querySelectorAll<HTMLElement>('[data-date]').forEach((el) => (el.textContent = formatDate(rel.published_at)));
+  panel.querySelectorAll<HTMLElement>('[data-date]').forEach((el) => (el.textContent = formatDate(rel.published_at, ct.dateLocale)));
   const fresh = panel.querySelector<HTMLElement>('[data-fresh]');
   if (fresh) fresh.hidden = false;
   panel.dataset.tag = rel.tag_name;

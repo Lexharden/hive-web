@@ -1,67 +1,43 @@
 ---
-import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
-import Faq from '../components/Faq.astro';
-import DonateMethods from '../components/DonateMethods.astro';
-import TierBadge from '../components/TierBadge.astro';
-import DonorWall from '../components/DonorWall.astro';
-import { site, support, sponsors, donors, apps, games, gameBuilds } from '../config/site';
-import { getReleases } from '../lib/releases';
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import Faq from '../../components/Faq.astro';
+import DonateMethods from '../../components/DonateMethods.astro';
+import TierBadge from '../../components/TierBadge.astro';
+import DonorWall from '../../components/DonorWall.astro';
+import { site, support, sponsors, donors, apps, games, gameBuilds } from '../../config/site';
+import { getReleases } from '../../lib/releases';
+import { langParams, useI18n, localizeHtml, tr } from '../../i18n';
+
+export const getStaticPaths = langParams;
+const { t, locale, url } = useI18n(Astro);
+const sp = t.supportPage;
+const html = (h: string) => localizeHtml(h, locale);
 
 // Cifras reales del trabajo, leídas de los releases de cada app y port.
 const repos = [apps.hiveshock.repo, apps.hivebuzz.repo, ...games.flatMap((g) => gameBuilds(g).map((b) => b.repo))];
 const all = await Promise.all(repos.map((r) => getReleases(r)));
 const versions = all.reduce((n, r) => n + r.releases.length, 0);
 const stats = [
-  { n: String(versions), label: 'versiones publicadas' },
-  { n: String(Object.keys(apps).length + games.length), label: 'apps, ports y mods con soporte' },
-  { n: '4', label: 'plataformas: Windows, macOS, Linux y Android' },
-  { n: '1', label: 'persona detrás de todo' },
+  { n: String(versions), label: sp.stats.versions },
+  { n: String(Object.keys(apps).length + games.length), label: sp.stats.apps },
+  { n: '4', label: sp.stats.platforms },
+  { n: '1', label: sp.stats.person },
 ];
 
-const tiers = support.tiers.filter((t) => site.showSponsors || t.id !== 'reina');
-
-const faq = [
-  {
-    q: '¿Donar desbloquea algo en las apps?',
-    a: '<p>No. HiveShock y HiveBuzz son iguales para todos. Las donaciones mantienen el proyecto gratis, no compran funciones.</p>',
-  },
-  {
-    q: '¿Cómo aparezco en el muro de donadores?',
-    a: `<p><strong>Ko-fi:</strong> marca tu donación como pública y apareces en unos minutos.</p><p><strong>PayPal o SPEI:</strong> mándame por <a href="${site.links.discord}" target="_blank" rel="noopener">Discord</a> el nombre que quieres mostrar y, si quieres, tus canales de TikTok, Twitch, YouTube o Kick. Si no me dices nada, tu donación queda privada.</p>`,
-  },
-  {
-    q: '¿Se publica cuánto doné?',
-    a: '<p>No. En la web solo aparece el nombre que elijas. Los montos nunca se muestran por persona.</p>',
-  },
-  {
-    q: '¿Qué método me conviene?',
-    a: '<p>Desde México, la transferencia SPEI no cobra comisión y el apoyo llega completo. Desde otro país, PayPal o Ko-fi. Ko-fi también permite apoyar cada mes.</p>',
-  },
-  ...(site.showSponsors
-    ? [{
-        q: 'Quiero patrocinar como marca o equipo',
-        a: `<p>Escríbeme en <a href="${site.links.discord}" target="_blank" rel="noopener">Discord</a> y armamos un patrocinio a la medida: logo en la web, mención en las versiones o colaboraciones en directo.</p>`,
-      }]
-    : []),
-  {
-    q: '¿Hay otras formas de ayudar?',
-    a: '<p>Sí: reporta errores, prueba las versiones de prueba en tu plataforma, comparte tus perfiles de regalos y recomienda las apps a otros streamers. Todo eso ayuda tanto como una donación.</p>',
-  },
-];
+const tiers = support.tiers.filter((x) => site.showSponsors || x.id !== 'reina').map((x) => ({ ...x, ...tr(x, locale) }));
+const work = support.work.map((w) => ({ ...w, ...tr(w, locale) }));
+const faq = [...sp.faq, ...(site.showSponsors ? [sp.faqSponsor] : []), sp.faqOther];
 ---
-<Base title="Apoya el proyecto" description="Apoya HiveShock y HiveBuzz por PayPal, Ko-fi o transferencia SPEI. Las apps son y seguirán siendo gratis.">
+<Base title={sp.title} description={sp.description}>
   <section class="hero honeycomb">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <h1>Apoya a la colmena</h1>
-        <p class="lead">
-          HiveShock y HiveBuzz son gratis y lo seguirán siendo. No tienen anuncios, versión de pago ni funciones bloqueadas.
-          Lo que cuesta mantenerlas lo cubren las personas{site.showSponsors ? ' y marcas' : ''} que deciden apoyar.
-        </p>
+        <h1>{sp.h1}</h1>
+        <p class="lead">{sp.lead(site.showSponsors)}</p>
         <div class="btn-row">
-          <a class="btn btn--ember btn--big" href="#donar"><Icon name="heart" /> Elegir cómo donar</a>
-          {site.showSponsors && <a class="btn btn--big" href="#patrocinar">Patrocinar como marca</a>}
+          <a class="btn btn--ember btn--big" href="#donar"><Icon name="heart" /> {sp.chooseHow}</a>
+          {site.showSponsors && <a class="btn btn--big" href="#patrocinar">{sp.sponsorBrand}</a>}
         </div>
       </div>
       <figure class="jar" aria-hidden="true">
@@ -82,31 +58,25 @@ const faq = [
   <section class="section" id="donar">
     <div class="wrap">
       <div class="section-head">
-        <h2>Cómo donar</h2>
-        <p>Cualquier monto ayuda. Elige el método que te acomode.</p>
+        <h2>{sp.howTitle}</h2>
+        <p>{sp.howText}</p>
       </div>
       <DonateMethods variant="full" idPrefix="page" />
-      <p class="muted small after">
-        Para aparecer en el muro con PayPal o SPEI, mándame tu nombre por <a href={site.links.discord} target="_blank" rel="noopener">Discord</a>.
-        Las donaciones son voluntarias y no son la compra de un producto. <a href="/legal/#donaciones">Aviso legal</a>
-      </p>
+      <p class="muted small after" set:html={html(sp.howAfter)} />
     </div>
   </section>
 
   <section class="section section--band">
     <div class="wrap work">
       <div class="work-head">
-        <h2>Un proyecto hecho por una sola persona</h2>
-        <p class="lead">
-          Programo, pruebo y doy soporte yo solo a cada app y a cada port. Tu apoyo se convierte en horas para seguir
-          haciéndolo con calma y con cuidado.
-        </p>
+        <h2>{sp.workTitle}</h2>
+        <p class="lead">{sp.workText}</p>
       </div>
       <ul class="stats">
         {stats.map((x) => <li><strong>{x.n}</strong><span>{x.label}</span></li>)}
       </ul>
       <ul class="areas">
-        {support.work.map((w) => (
+        {work.map((w) => (
           <li>
             <span class="area-ic"><Icon name={w.icon} /></span>
             <h3>{w.title}</h3>
@@ -120,26 +90,26 @@ const faq = [
   <section class="section" id="niveles">
     <div class="wrap">
       <div class="section-head">
-        <h2>Niveles de la colmena</h2>
-        <p>Una forma de dar las gracias según cómo apoyes.</p>
+        <h2>{sp.tiersTitle}</h2>
+        <p>{sp.tiersText}</p>
       </div>
       <ul class="tiers">
-        {tiers.map((t) => (
-          <li class={`tier tier--${t.id}${t.featured ? ' tier--featured' : ''}`}>
+        {tiers.map((tier) => (
+          <li class={`tier tier--${tier.id}${tier.featured ? ' tier--featured' : ''}`}>
             <div class="tier-head">
-              <TierBadge tier={t.id} size={96} />
-              <h3>{t.name}</h3>
-              <p class="when">{t.when}</p>
+              <TierBadge tier={tier.id} size={96} />
+              <h3>{tier.name}</h3>
+              <p class="when">{tier.when}</p>
             </div>
             <ul class="perks">
-              {t.perks.map((p) => <li><Icon name="check" /> <span>{p}</span></li>)}
+              {tier.perks.map((p) => <li><Icon name="check" /> <span>{p}</span></li>)}
             </ul>
-            {t.id === 'reina' ? (
-              <a class="btn" href={site.links.discord} target="_blank" rel="noopener">Escribir para patrocinar</a>
-            ) : t.featured ? (
-              <a class="btn btn--ember" href={support.methods.kofi.href} target="_blank" rel="noopener">Apoyar cada mes en Ko-fi</a>
+            {tier.id === 'reina' ? (
+              <a class="btn" href={site.links.discord} target="_blank" rel="noopener">{sp.tierSponsor}</a>
+            ) : tier.featured ? (
+              <a class="btn btn--ember" href={support.methods.kofi.href} target="_blank" rel="noopener">{sp.tierMonthly}</a>
             ) : (
-              <a class="btn btn--honey" href="#donar">Donar una vez</a>
+              <a class="btn btn--honey" href="#donar">{sp.tierOnce}</a>
             )}
           </li>
         ))}
@@ -151,8 +121,8 @@ const faq = [
     <div class="wrap">
       {site.showSponsors && (<>
       <div class="section-head">
-        <h2>Patrocinadores</h2>
-        <p>Marcas, equipos y creadores que hacen posible el proyecto.</p>
+        <h2>{sp.sponsorsTitle}</h2>
+        <p>{sp.sponsorsText}</p>
       </div>
       <ul class="sponsors">
         {sponsors.length > 0
@@ -167,7 +137,7 @@ const faq = [
               <li class="sp">
                 <a href={site.links.discord} target="_blank" rel="noopener">
                   <span class="sp-hex" aria-hidden="true"></span>
-                  <span>{i === 0 ? 'Tu marca aquí' : 'Lugar disponible'}</span>
+                  <span>{i === 0 ? t.sband.yourBrand : t.sband.available}</span>
                 </a>
               </li>
             ))}
@@ -175,15 +145,15 @@ const faq = [
       </>)}
 
       <div class="section-head donors-head" id="muro">
-        <h2>Muro de donadores</h2>
-        <p>Gracias a cada persona que puso su granito de miel.</p>
+        <h2>{sp.wallTitle}</h2>
+        <p>{sp.wallText}</p>
       </div>
       {donors.length > 0 ? (
         <DonorWall donors={donors} />
       ) : (
         <div class="donors-empty">
-          <p>El muro se llena con cada donación pública. Dona y avísame tu nombre para aparecer aquí.</p>
-          <a class="btn btn--honey" href="#donar">Ser de los primeros</a>
+          <p>{sp.wallEmpty}</p>
+          <a class="btn btn--honey" href="#donar">{sp.beFirst}</a>
         </div>
       )}
     </div>
@@ -192,7 +162,7 @@ const faq = [
   <section class="section">
     <div class="wrap">
       <div class="section-head">
-        <h2>Preguntas sobre el apoyo</h2>
+        <h2>{sp.faqTitle}</h2>
       </div>
       <Faq items={faq} />
     </div>

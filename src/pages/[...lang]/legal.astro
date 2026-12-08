@@ -1,0 +1,66 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../config/site';
+import { formatDate } from '../../lib/assets';
+import { langParams, useI18n, localizeHtml } from '../../i18n';
+
+export const getStaticPaths = langParams;
+const { t, locale, meta } = useI18n(Astro);
+const l = t.legal;
+---
+<Base title={l.title} description={l.description}>
+  <section class="intro honeycomb">
+    <div class="wrap intro-inner">
+      <h1>{l.title}</h1>
+      <p class="lead">{l.lead}</p>
+      <p class="muted small">{l.updated} {formatDate(site.legalUpdated + 'T12:00:00Z', meta.dateLocale)}</p>
+      {l.prevails && <p class="muted small" set:html={l.prevails} />}
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <nav class="toc" aria-label={l.toc}>
+      <p class="toc-title">{l.toc}</p>
+      <ol>
+        {l.sections.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}
+      </ol>
+    </nav>
+
+    <article class="doc">
+      {l.sections.map((s) => (
+        <section id={s.id}>
+          <h2>{s.title}</h2>
+          <Fragment set:html={localizeHtml(s.html, locale)} />
+        </section>
+      ))}
+    </article>
+  </div>
+</Base>
+
+<style>
+  .intro { padding-block: clamp(36px, 6vw, 72px); border-bottom: 1px solid var(--line); }
+  .intro-inner { display: grid; gap: 14px; }
+  .layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
+    padding-block: clamp(40px, 6vw, 72px) clamp(64px, 8vw, 104px);
+    align-items: start;
+  }
+  .toc { position: sticky; top: 96px; display: grid; gap: 10px; }
+  .toc-title { font-weight: 800; }
+  .toc ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; color: var(--mist); font-size: var(--step--1); }
+  .toc a { color: var(--mist); text-decoration: none; }
+  .toc a:hover { color: var(--honey); }
+  .doc { display: grid; gap: 40px; max-width: 46rem; }
+  .doc section { display: grid; gap: 14px; scroll-margin-top: 90px; }
+  .doc h2 { font-size: var(--step-2); }
+  .doc p, .doc li { color: #d8e2f1; }
+  .doc strong { color: var(--paper); }
+  .doc ul { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; }
+  .doc li::marker { color: var(--honey); }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    .toc { position: static; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--r); }
+  }
+</style>

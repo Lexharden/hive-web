@@ -4,9 +4,12 @@ import Icon from './Icon.astro';
 import type { AppInfo } from '../config/site';
 import type { RepoReleases } from '../lib/releases';
 import { platformNames } from '../lib/assets';
+import { useI18n, tr } from '../i18n';
 
 interface Props { app: AppInfo; data: RepoReleases; lead: string; note?: string }
-const { app, data, lead, note } = Astro.props;
+const { app: rawApp, data, lead, note } = Astro.props;
+const { t, locale } = useI18n(Astro);
+const app = tr(rawApp, locale);
 ---
 <section class="phero honeycomb">
   <div class="wrap phero-grid">
@@ -18,10 +21,10 @@ const { app, data, lead, note } = Astro.props;
       <h1>{app.name}</h1>
       <p class="tag">{app.tagline}</p>
       <p class="lead">{lead}</p>
-      <ul class="plats" aria-label="Plataformas">
+      <ul class="plats" aria-label={t.common.platforms}>
         {app.platforms.map((p) => <li><Icon name={p} /> {platformNames[p]}</li>)}
       </ul>
-      <p class="muted small">Gratis para siempre. Hecho en México con {app.stack}.</p>
+      <p class="muted small">{t.hero.madeWith(app.stack)}</p>
     </div>
     <div id="descargar" class="phero-dl">
       <DownloadPanel data={data} appName={app.name} versionsHref={`/${app.id}/versiones/`} note={note} />
