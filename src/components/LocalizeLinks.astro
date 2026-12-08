@@ -1,0 +1,9 @@
+---
+// Renderiza su contenido y pasa sus enlaces internos al idioma de la página (/guia/x/ → /en/guia/x/).
+// Para Markdown que se escribe una sola vez con rutas en español (la guía) y se publica en todos los idiomas.
+import { localizeHtml, useI18n } from '../i18n';
+
+const { locale } = useI18n(Astro);
+const html = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+---
+<Fragment set:html={localizeHtml(html, locale)} />

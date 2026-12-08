@@ -1,0 +1,33 @@
+---
+// Una página por archivo de la guía de uso (src/content/guia/es/instalar.md → /guia/instalar/). Ver lib/guide.ts.
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import LocalizeLinks from '../../../components/LocalizeLinks.astro';
+import { render } from 'astro:content';
+import { guideIndex, guideFor, type GuidePage } from '../../../lib/guide';
+import { langParams, useI18n, type Locale } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const pages = await guideIndex();
+  return langParams().flatMap(({ params }) =>
+    pages.map((page) => ({ params: { ...params, slug: page.slug || undefined }, props: { page } })),
+  );
+}
+
+const { page } = Astro.props as { page: GuidePage };
+const { t, locale } = useI18n(Astro);
+const entry = guideFor(page, locale);
+const { Content, headings } = await render(entry);
+const contentLang = Object.entries(page.byLocale).find(([, e]) => e === entry)?.[0];
+---
+<DocsLayout
+  kind="guide"
+  title={entry.data.title}
+  description={entry.data.description}
+  eyebrow={page.slug ? t.guide.sections[page.section] : t.guide.title}
+  url={page.url}
+  headings={headings}
+  contentLang={contentLang}
+  contentLocales={Object.keys(page.byLocale) as Locale[]}
+>
+  <LocalizeLinks><Content /></LocalizeLinks>
+</DocsLayout>

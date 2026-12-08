@@ -1,12 +1,16 @@
-// Colección `sdk`: la documentación y los archivos del SDK de HiveShock, leídos al compilar (ver lib/sdk-source.ts).
-// Cada .md se convierte en una página de /docs/ y el resto de archivos se publican tal cual en /sdk/.
+// Colecciones de contenido:
+//   - `sdk`: la documentación y los archivos del SDK de HiveShock, leídos al compilar (ver lib/sdk-source.ts).
+//     Cada .md se convierte en una página de /docs/ y el resto de archivos se publican tal cual en /sdk/.
+//   - `guia`: la guía de uso de la app (/guia/), escrita aquí en src/content/guia/<idioma>/ (ver lib/guide.ts).
 import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { fileURLToPath } from 'node:url';
 import { sdkSource } from './config/site';
 import { defaultLocale } from './i18n/config';
 import { loadSdk } from './lib/sdk-source';
 import { docLocale, docOrder, docUrl, FILES_BASE, isDoc, rewriteLinks, sourceDoc } from './lib/docs-paths';
+import { GUIDE_SECTIONS } from './lib/guide-paths';
 
 /** Título (el primer `# …`, sin el número de guía) y el resto del Markdown. */
 function splitTitle(md: string, fallback: string): { title: string; body: string } {
@@ -90,4 +94,18 @@ const sdk = defineCollection({
   ]),
 });
 
-export const collections = { sdk };
+const guia = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/guia' }),
+  schema: z.object({
+    title: z.string(),
+    /** Título más corto para el menú lateral (si no, el título). */
+    navTitle: z.string().optional(),
+    /** Meta descripción y resumen: una o dos frases. */
+    description: z.string().max(200),
+    section: z.enum(GUIDE_SECTIONS),
+    /** Posición dentro de su sección. */
+    order: z.number(),
+  }),
+});
+
+export const collections = { sdk, guia };

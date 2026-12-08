@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Capturas de la app de escritorio para la guía (/guia/). Abre HiveShock sin ventana (Avalonia.Headless + Skia),
+    rellena datos de ejemplo y guarda un PNG por pantalla. Uso: ver capturar.sh.
+    HiveShockDir: carpeta del repo HiveShock-Avalonia (por defecto, junto a este repo en ../Cs/HiveShock-Avalonia).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Capturas</AssemblyName>
+    <HiveShockDir Condition="'$(HiveShockDir)' == ''">$(MSBuildThisFileDirectory)../../../../Cs/HiveShock-Avalonia</HiveShockDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="12.1.1" />
+    <PackageReference Include="Avalonia.Skia" Version="12.1.1" />
+    <ProjectReference Include="$(HiveShockDir)/HiveShock.Avalonia/HiveShock.Avalonia.csproj" />
+  </ItemGroup>
+</Project>

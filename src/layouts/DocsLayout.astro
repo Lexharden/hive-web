@@ -1,12 +1,16 @@
 ---
 // Página de documentación: menú lateral (plegable en móvil), contenido e índice «En esta página».
+// La comparten las dos secciones de ayuda: el SDK (/docs/, para quien programa) y la guía de uso (/guia/).
 import Base from './Base.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../config/site';
 import { docsNav, neighbours } from '../lib/docs';
+import { guideNav } from '../lib/guide';
 import { useI18n, defaultLocale, type Locale } from '../i18n';
 
 interface Props {
+  /** Qué documentación es: decide el menú, los textos y el enlace a la otra sección. */
+  kind?: 'sdk' | 'guide';
   title: string;
   description?: string;
   /** Texto pequeño sobre el título («Guía 4»). */
@@ -18,20 +22,27 @@ interface Props {
   contentLang?: string;
   contentLocales?: Locale[];
 }
-const { title, description, eyebrow, url: current, headings = [], contentLang, contentLocales } = Astro.props;
+const { kind = 'sdk', title, description, eyebrow, url: current, headings = [], contentLang, contentLocales } = Astro.props;
 const { t, locale, url } = useI18n(Astro);
 const d = t.docs;
-const nav = await docsNav(locale, { intro: d.introItem, files: d.filesTitle });
+const g = t.guide;
+const isGuide = kind === 'guide';
+const nav = isGuide ? await guideNav(locale) : await docsNav(locale, { intro: d.introItem, files: d.filesTitle });
+const labels = isGuide ? g.sections : d.sections;
+const docTitle = isGuide ? g.title : d.title;
+const menu = isGuide ? g.menu : d.menu;
+const notice = isGuide ? g.onlySpanish : d.onlySpanish;
+const cross = isGuide ? { href: '/docs/', text: g.toSdk, icon: 'code' } : { href: '/guia/', text: d.toGuide, icon: 'book' };
 const { prev, next } = neighbours(nav, current);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const untranslated = contentLang !== undefined && contentLang !== locale;
-const sectionLabel = (s: string) => d.sections[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
+const sectionLabel = (s: string) => labels[s] ?? s.charAt(0).toUpperCase() + s.slice(1);
 ---
-<Base title={`${title} · ${d.title}`} description={description || d.description} contentLocales={contentLocales}>
+<Base title={`${title} · ${docTitle}`} description={description || (isGuide ? g.description : d.description)} contentLocales={contentLocales}>
   <div class="wrap docs">
     <details class="side">
-      <summary><Icon name="menu" /> {d.menu}</summary>
-      <nav aria-label={d.menu}>
+      <summary><Icon name="menu" /> {menu}</summary>
+      <nav aria-label={menu}>
         {nav.map((g) => (
           <div class="group">
             <p class="group-title">{sectionLabel(g.section)}</p>
@@ -47,6 +58,7 @@ const sectionLabel = (s: string) => d.sections[s] ?? s.charAt(0).toUpperCase() +
             </ul>
           </div>
         ))}
+        <a class="cross" href={url(cross.href)}><Icon name={cross.icon} /> <span>{cross.text}</span></a>
       </nav>
     </details>
 
@@ -54,7 +66,7 @@ const sectionLabel = (s: string) => d.sections[s] ?? s.charAt(0).toUpperCase() +
       <header class="head">
         {eyebrow && <p class="eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
-        {untranslated && d.onlySpanish && <p class="notice" role="note">{d.onlySpanish}</p>}
+        {untranslated && notice && <p class="notice" role="note">{notice}</p>}
       </header>
       <div class="prose" lang={contentLang ?? defaultLocale} data-docs-content>
         <slot />
@@ -77,6 +89,10 @@ const sectionLabel = (s: string) => d.sections[s] ?? s.charAt(0).toUpperCase() +
       </nav>
     )}
   </div>
+  <dialog class="zoom" data-zoom-dialog aria-label={t.client.zoomImage}>
+    <form method="dialog"><button class="zoom-close" aria-label={t.client.closeImage}>×</button></form>
+    <img alt="" data-zoom-img />
+  </dialog>
 </Base>
 
 <script>
@@ -113,6 +129,12 @@ const sectionLabel = (s: string) => d.sections[s] ?? s.charAt(0).toUpperCase() +
   .group a:hover { color: var(--paper); }
   .group a[aria-current='page'] { color: var(--honey); border-left-color: var(--honey); font-weight: 700; }
   .num { font-variant-numeric: tabular-nums; color: var(--mist); opacity: 0.7; min-width: 1.4em; }
+  .cross {
+    display: flex; gap: 8px; align-items: center; padding: 10px 12px; border: 1px dashed var(--line);
+    border-radius: var(--r-sm); color: var(--mist); text-decoration: none; line-height: 1.35;
+  }
+  .cross:hover { color: var(--honey); border-color: var(--honey); }
+  .cross :global(svg) { width: 18px; height: 18px; flex: none; }
 
   .main { display: grid; gap: 28px; min-width: 0; max-width: 48rem; }
   .head { display: grid; gap: 12px; }
@@ -176,6 +198,62 @@ const sectionLabel = (s: string) => d.sections[s] ?? s.charAt(0).toUpperCase() +
   .prose :global(th), .prose :global(td) { border: 1px solid var(--line); padding: 8px 12px; text-align: left; vertical-align: top; }
   .prose :global(th) { background: rgb(6 20 43 / 0.45); color: var(--paper); }
   .prose :global(hr) { border: 0; border-top: 1px solid var(--line); width: 100%; }
+  /* Capturas: a todo el ancho del texto, se amplían con un clic (scripts/docs.ts). */
+  .prose :global(figure) { margin: 6px 0; display: grid; gap: 10px; }
+  .prose :global(img) {
+    display: block; width: 100%; height: auto; border-radius: var(--r-sm);
+    border: 1px solid var(--line); box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8); background: var(--ink);
+  }
+  .prose :global(img[data-zoom]) { cursor: zoom-in; }
+  .prose :global(figcaption) { color: var(--mist); font-size: var(--step--1); text-align: center; }
+  .prose :global(kbd) {
+    font-family: inherit; font-size: 0.85em; font-weight: 700; padding: 1px 7px; border-radius: 6px;
+    border: 1px solid var(--line); border-bottom-width: 2px; background: rgb(6 20 43 / 0.6); color: var(--paper); white-space: nowrap;
+  }
+  /* Avisos (> [!TIP] en el Markdown). El título va por CSS, en el idioma del contenido. */
+  .prose :global(.callout) {
+    --c: var(--honey);
+    display: grid; gap: 8px; padding: 14px 18px; border-radius: var(--r-sm);
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 8%, transparent);
+  }
+  .prose :global(.callout::before) { font-weight: 800; color: var(--c); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.06em; }
+  .prose :global(.callout > *) { margin: 0; }
+  .prose :global(.callout--note) { --c: #7cb7ff; }
+  .prose :global(.callout--tip) { --c: #5fd39a; }
+  .prose :global(.callout--important) { --c: #b99cff; }
+  .prose :global(.callout--warning) { --c: var(--honey); }
+  .prose :global(.callout--caution) { --c: #ff7b6b; }
+  .prose:lang(es) :global(.callout--note::before) { content: 'Nota'; }
+  .prose:lang(es) :global(.callout--tip::before) { content: 'Consejo'; }
+  .prose:lang(es) :global(.callout--important::before) { content: 'Importante'; }
+  .prose:lang(es) :global(.callout--warning::before) { content: 'Atención'; }
+  .prose:lang(es) :global(.callout--caution::before) { content: 'Cuidado'; }
+  .prose:lang(en) :global(.callout--note::before) { content: 'Note'; }
+  .prose:lang(en) :global(.callout--tip::before) { content: 'Tip'; }
+  .prose:lang(en) :global(.callout--important::before) { content: 'Important'; }
+  .prose:lang(en) :global(.callout--warning::before) { content: 'Warning'; }
+  .prose:lang(en) :global(.callout--caution::before) { content: 'Caution'; }
+  .prose:lang(pt) :global(.callout--note::before) { content: 'Nota'; }
+  .prose:lang(pt) :global(.callout--tip::before) { content: 'Dica'; }
+  .prose:lang(pt) :global(.callout--important::before) { content: 'Importante'; }
+  .prose:lang(pt) :global(.callout--warning::before) { content: 'Atenção'; }
+  .prose:lang(pt) :global(.callout--caution::before) { content: 'Cuidado'; }
+  /* Pasos numerados grandes: una lista ordenada dentro de <div class="steps">. */
+  .prose :global(.steps > ol) { counter-reset: step; list-style: none; padding: 0; gap: 14px; }
+  .prose :global(.steps > ol > li) { counter-increment: step; position: relative; padding-left: 44px; }
+  .prose :global(.steps > ol > li::before) {
+    content: counter(step); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; display: grid; place-items: center;
+    border-radius: 50%; background: rgb(252 202 47 / 0.14); color: var(--honey); font-weight: 800; font-size: 0.9rem;
+  }
+  .zoom {
+    padding: 0; border: 0; background: transparent; max-width: min(96vw, 1600px); max-height: 94dvh; overflow: visible;
+  }
+  .zoom::backdrop { background: rgb(4 10 22 / 0.86); backdrop-filter: blur(3px); }
+  .zoom img { display: block; max-width: 100%; max-height: 90dvh; width: auto; height: auto; border-radius: var(--r-sm); cursor: zoom-out; }
+  .zoom-close {
+    position: absolute; top: -14px; right: -14px; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid var(--line); background: var(--night); color: var(--paper); font-size: 1.3rem; cursor: pointer;
+  }
   .prose :global(.copy-code) {
     position: absolute; top: 8px; right: 8px; padding: 4px 10px; border-radius: 8px;
     border: 1px solid var(--line); background: var(--night); color: var(--mist); font: inherit; font-size: 0.75rem; cursor: pointer;
