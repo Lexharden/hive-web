@@ -20,8 +20,8 @@ export const toLocale = (v: unknown): Locale => (isLocale(v) ? v : defaultLocale
 /** Parámetro `lang` para getStaticPaths de las páginas en src/pages/[...lang]/ (undefined = español, sin prefijo). */
 export const langParams = () => locales.map((l) => ({ params: { lang: l === defaultLocale ? undefined : l } }));
 
-/** Rutas que no se traducen: archivos estáticos y el JSON público. */
-const UNLOCALIZED = /^\/(img|brand|fonts|_astro)\/|\.(json|xml|txt|png|svg|webp|ico)$/i;
+/** Rutas que no se traducen: archivos estáticos, el JSON público y las descargas del SDK (/sdk/…). */
+const UNLOCALIZED = /^\/(img|brand|fonts|_astro|sdk)\/|\.(json|xml|txt|png|svg|webp|ico)$/i;
 
 /** Quita el prefijo de idioma de una ruta: /en/juegos/ → /juegos/. */
 export function stripLocale(path: string): string {

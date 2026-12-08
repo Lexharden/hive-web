@@ -12,9 +12,10 @@
     "build": "astro build",
     "preview": "astro preview",
     "snapshot": "node scripts/snapshot.mjs",
-    "test": "node tests/donations.test.mjs && node tests/assets.test.mjs && node tests/analytics.test.mjs",
+    "test": "node tests/donations.test.mjs && node tests/assets.test.mjs && node tests/analytics.test.mjs && node tests/docs.test.mjs",
     "brand": "node scripts/export-brand.mjs",
-    "check": "astro check"
+    "check": "astro check",
+    "sdk": "node scripts/sync-sdk.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
