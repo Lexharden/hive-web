@@ -1,12 +1,15 @@
-<div class="consent" data-consent role="region" aria-label="Preferencias de analítica" hidden>
+---
+import { useI18n } from '../i18n';
+const { t, url } = useI18n(Astro);
+---
+<div class="consent" data-consent role="region" aria-label={t.consent.label} hidden>
   <p>
-    Usamos Google Analytics, solo si aceptas, para saber qué páginas y descargas se usan y mejorar el sitio. Si rechazas,
-    no se guardan cookies de analítica.
-    <a href="/legal/#privacidad">Más información</a>
+    {t.consent.text}
+    <a href={url('/legal/#privacidad')}>{t.consent.more}</a>
   </p>
   <div class="actions">
-    <button type="button" class="btn btn--ghost" data-consent-reject>Rechazar</button>
-    <button type="button" class="btn btn--honey" data-consent-accept>Aceptar</button>
+    <button type="button" class="btn btn--ghost" data-consent-reject>{t.consent.reject}</button>
+    <button type="button" class="btn btn--honey" data-consent-accept>{t.consent.accept}</button>
   </div>
 </div>
 

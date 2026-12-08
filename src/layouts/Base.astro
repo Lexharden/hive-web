@@ -8,32 +8,47 @@ import Footer from '../components/Footer.astro';
 import DownloadThanks from '../components/DownloadThanks.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import { site } from '../config/site';
+import { useI18n, locales, localeMeta, localizePath, stripLocale, defaultLocale } from '../i18n';
 
 interface Props {
   title?: string;
   description?: string;
   image?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Página sin versiones por idioma ni indexación (404). */
+  standalone?: boolean;
 }
-const { title, description = site.description, image = '/img/og.png', jsonLd } = Astro.props;
-const fullTitle = title ? `${title} | Hive` : 'Hive: HiveShock y HiveBuzz para tu live';
-const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
-const ogImage = new URL(image, Astro.site ?? site.url).href;
+const { t, locale, meta } = useI18n(Astro);
+const { title, description = t.meta.description, image = '/img/og.png', jsonLd, standalone = false } = Astro.props;
+const fullTitle = title ? `${title} | Hive` : t.meta.defaultTitle;
+const base = Astro.site ?? site.url;
+const canonical = new URL(Astro.url.pathname, base).href;
+const ogImage = new URL(image, base).href;
+// La misma página en cada idioma (hreflang). x-default = español, el idioma principal.
+const path = stripLocale(Astro.url.pathname);
+const alternates = locales.map((l) => ({ hreflang: localeMeta[l].hreflang, href: new URL(localizePath(path, l), base).href }));
+const xDefault = new URL(localizePath(path, defaultLocale), base).href;
+// Textos que necesitan los scripts del navegador.
+const clientI18n = { locale, dateLocale: meta.dateLocale, theApp: t.thanks.theApp, ...t.client };
 ---
 <!doctype html>
-<html lang="es-MX">
+<html lang={meta.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {!standalone && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+    {!standalone && <link rel="alternate" hreflang="x-default" href={xDefault} />}
+    {standalone && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#0b2550" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_MX" />
+    <meta property="og:locale" content={meta.og} />
+    {locales.filter((l) => l !== locale).map((l) => <meta property="og:locale:alternate" content={localeMeta[l].og} />)}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -69,7 +84,8 @@ const ogImage = new URL(image, Astro.site ?? site.url).href;
     }
   </head>
   <body>
-    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <script type="application/json" id="hive-i18n" set:html={JSON.stringify(clientI18n)} />
+    <a class="skip" href="#contenido">{t.common.skip}</a>
     <Header />
     <main id="contenido">
       <slot />

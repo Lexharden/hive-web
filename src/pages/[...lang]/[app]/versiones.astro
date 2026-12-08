@@ -1,24 +1,28 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { apps, type AppId } from '../../config/site';
-import { getReleases } from '../../lib/releases';
-import { visibleAssets, formatDate, formatSize, platformNames } from '../../lib/assets';
+import Base from '../../../layouts/Base.astro';
+import { apps, type AppId } from '../../../config/site';
+import { getReleases } from '../../../lib/releases';
+import { assetLabel, visibleAssets, formatDate, formatSize, platformNames } from '../../../lib/assets';
+import { langParams, useI18n } from '../../../i18n';
 
 export function getStaticPaths() {
-  return (Object.keys(apps) as AppId[]).map((app) => ({ params: { app } }));
+  return langParams().flatMap(({ params }) => (Object.keys(apps) as AppId[]).map((app) => ({ params: { ...params, app } })));
 }
 
+const { t, locale, meta, url } = useI18n(Astro);
+const v = t.versions;
 const app = apps[Astro.params.app as AppId];
 const data = await getReleases(app.repo);
 ---
-<Base title={`Versiones de ${app.name}`} description={`Historial de versiones de ${app.name}: qué cambió en cada una y sus descargas.`}>
+<Base title={v.title(app.name)} description={v.description(app.name)}>
   <section class="intro honeycomb">
     <div class="wrap intro-inner">
-      <a class="back small" href={`/${app.id}/`}>{app.name}</a>
-      <h1>Versiones de {app.name}</h1>
+      <a class="back small" href={url(`/${app.id}/`)}>{app.name}</a>
+      <h1>{v.title(app.name)}</h1>
       <p class="lead">
-        {data.releases.length} versiones publicadas. Para instalar la más reciente, ve a <a href={`/${app.id}/#descargar`}>descargar {app.name}</a>.
+        {v.lead(data.releases.length)} <a href={url(`/${app.id}/#descargar`)}>{v.downloadLink(app.name)}</a>.
       </p>
+      {t.latest.notesLang && <p class="muted small">{t.latest.notesLang}</p>}
     </div>
   </section>
 
@@ -30,22 +34,22 @@ const data = await getReleases(app.repo);
           <header class="rel-head">
             <h2>v{r.version}</h2>
             <div class="meta">
-              <time datetime={r.publishedAt}>{formatDate(r.publishedAt)}</time>
-              {r === data.latest && <span class="chip chip--honey">Actual</span>}
-              {r.prerelease && <span class="chip chip--pre">Versión de prueba</span>}
+              <time datetime={r.publishedAt}>{formatDate(r.publishedAt, meta.dateLocale)}</time>
+              {r === data.latest && <span class="chip chip--honey">{v.current}</span>}
+              {r.prerelease && <span class="chip chip--pre">{v.pre}</span>}
             </div>
           </header>
           <div class="rel-body">
             <details open={i < 2}>
-              <summary>Qué cambió</summary>
-              <div class="notes" set:html={r.bodyHtml || '<p>Sin notas.</p>'} />
+              <summary>{v.changed}</summary>
+              <div class="notes" lang="es" set:html={r.bodyHtml || `<p>${v.noNotes}</p>`} />
             </details>
             {files.length > 0 ? (
               <ul class="files">
                 {files.map((a) => (
                   <li>
-                    <a href={a.url} rel="nofollow">{platformNames[a.platform!]}: {a.label}</a>
-                    <span class="muted">{formatSize(a.size)}</span>
+                    <a href={a.url} rel="nofollow">{platformNames[a.platform!]}: {assetLabel(a, t.assets)}</a>
+                    <span class="muted">{formatSize(a.size, locale)}</span>
                   </li>
                 ))}
               </ul>

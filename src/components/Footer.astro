@@ -1,43 +1,40 @@
 ---
 import { site, games, credits } from '../config/site';
+import { useI18n } from '../i18n';
+const { t, url } = useI18n(Astro);
 const year = new Date().getFullYear();
 ---
 <footer class="site-footer">
   <div class="wrap grid">
     <div class="about">
       <p class="name">Hive</p>
-      <p class="muted">Apps gratuitas para streamers, hechas en México por {site.owner}.</p>
-      <a class="btn btn--honey" href="/apoyar/">Apoyar el proyecto</a>
+      <p class="muted">{t.footer.about(site.owner)}</p>
+      <a class="btn btn--honey" href={url('/apoyar/')}>{t.common.supportProject}</a>
     </div>
-    <nav aria-label="Apps">
-      <p class="col-title">Apps</p>
-      <a href="/hiveshock/">HiveShock</a>
-      <a href="/hivebuzz/">HiveBuzz</a>
-      <a href="/descargas/">Todas las descargas</a>
-      <a href="/hiveshock/versiones/">Versiones de HiveShock</a>
-      <a href="/hivebuzz/versiones/">Versiones de HiveBuzz</a>
+    <nav aria-label={t.footer.apps}>
+      <p class="col-title">{t.footer.apps}</p>
+      <a href={url('/hiveshock/')}>HiveShock</a>
+      <a href={url('/hivebuzz/')}>HiveBuzz</a>
+      <a href={url('/descargas/')}>{t.footer.allDownloads}</a>
+      <a href={url('/hiveshock/versiones/')}>{t.footer.versionsOf('HiveShock')}</a>
+      <a href={url('/hivebuzz/versiones/')}>{t.footer.versionsOf('HiveBuzz')}</a>
     </nav>
-    <nav aria-label="Juegos">
-      <p class="col-title">Juegos</p>
-      {games.map((g) => <a href={`/juegos/#${g.id}`}>{g.title}</a>)}
+    <nav aria-label={t.common.games}>
+      <p class="col-title">{t.common.games}</p>
+      {games.map((g) => <a href={url(`/juegos/#${g.id}`)}>{g.title}</a>)}
     </nav>
-    <nav aria-label="Comunidad">
-      <p class="col-title">Comunidad</p>
+    <nav aria-label={t.footer.community}>
+      <p class="col-title">{t.footer.community}</p>
       <a href={site.links.discord} target="_blank" rel="noopener">Discord</a>
       <a href={site.links.youtube} target="_blank" rel="noopener">YouTube</a>
       <a href={site.links.instagram} target="_blank" rel="noopener">Instagram</a>
-      {site.showSponsors && <a href="/apoyar/#patrocinar">Patrocinadores</a>}
-      {credits.length > 0 && <a href="/creditos/">Créditos</a>}
+      {site.showSponsors && <a href={url('/apoyar/#patrocinar')}>{t.footer.sponsors}</a>}
+      {credits.length > 0 && <a href={url('/creditos/')}>{t.footer.credits}</a>}
     </nav>
   </div>
   <div class="wrap legal">
-    <p>
-      HiveShock y HiveBuzz son proyectos independientes, sin relación con TikTok, Twitch ni con ninguna compañía de
-      videojuegos. Las marcas y nombres de juegos pertenecen a sus dueños y se mencionan solo para indicar compatibilidad.
-      No distribuimos juegos, ROMs ni contenido con derechos de autor. El software se ofrece tal cual y se usa bajo
-      responsabilidad de cada usuario.
-    </p>
-    <p class="legal-links"><a href="/legal/">Aviso legal</a> <a href="/legal/#privacidad">Privacidad</a> {site.gaId && <button type="button" class="linklike" data-consent-open>Preferencias de analítica</button>} <span class="copy" data-egg-copy>© {year} {site.owner}</span></p>
+    <p>{t.footer.disclaimer}</p>
+    <p class="legal-links"><a href={url('/legal/')}>{t.footer.legal}</a> <a href={url('/legal/#privacidad')}>{t.footer.privacy}</a> {site.gaId && <button type="button" class="linklike" data-consent-open>{t.footer.analyticsPrefs}</button>} <span class="copy" data-egg-copy>© {year} {site.owner}</span></p>
   </div>
 </footer>
 

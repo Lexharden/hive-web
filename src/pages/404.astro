@@ -1,18 +1,43 @@
 ---
+// GitHub Pages sirve esta misma página para cualquier ruta que no exista, en cualquier idioma.
+// Se genera en español y un script cambia al idioma del prefijo de la URL (/en/…, /pt/…).
 import Base from '../layouts/Base.astro';
+import { dictionaries, locales, localizePath, defaultLocale } from '../i18n';
+
+const t = dictionaries[defaultLocale];
+const texts = Object.fromEntries(
+  locales.map((l) => {
+    const n = dictionaries[l].notFound;
+    return [l, { ...n, homeHref: localizePath('/', l), dlHref: localizePath('/descargas/', l) }];
+  }),
+);
 ---
-<Base title="Página no encontrada">
+<Base title={t.notFound.title} standalone>
   <section class="nf honeycomb">
     <div class="wrap inner">
       <p class="code">404</p>
-      <h1>Gracias por visitar, pero tu página está en otro castillo</h1>
-      <p class="lead">La dirección no existe o cambió de lugar. Prueba desde el inicio o en descargas.</p>
+      <h1 data-nf="h1">{t.notFound.h1}</h1>
+      <p class="lead" data-nf="lead">{t.notFound.lead}</p>
       <div class="btn-row">
-        <a class="btn btn--honey" href="/">Ir al inicio</a>
-        <a class="btn" href="/descargas/">Ver descargas</a>
+        <a class="btn btn--honey" href="/" data-nf="home">{t.notFound.home}</a>
+        <a class="btn" href="/descargas/" data-nf="downloads">{t.notFound.downloads}</a>
       </div>
     </div>
   </section>
+  <script is:inline define:vars={{ texts }}>
+    var m = location.pathname.match(/^\/([a-z]{2})(\/|$)/);
+    var x = m && texts[m[1]];
+    if (x) {
+      document.documentElement.lang = m[1];
+      document.title = x.title + ' | Hive';
+      document.querySelector('[data-nf="h1"]').textContent = x.h1;
+      document.querySelector('[data-nf="lead"]').textContent = x.lead;
+      var h = document.querySelector('[data-nf="home"]');
+      h.textContent = x.home; h.href = x.homeHref;
+      var d = document.querySelector('[data-nf="downloads"]');
+      d.textContent = x.downloads; d.href = x.dlHref;
+    }
+  </script>
 </Base>
 
 <style>

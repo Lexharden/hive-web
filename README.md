@@ -58,15 +58,33 @@ GITHUB_TOKEN=... npm run snapshot   # actualiza el snapshot de respaldo con los 
 
 Requiere Node 22.23.4 o superior (ver `.nvmrc`).
 
+## Idiomas
+
+El sitio está en **español** (idioma principal, sin prefijo: `/juegos/`), **inglés** (`/en/juegos/`) y **portugués de
+Brasil** (`/pt/juegos/`). Las rutas son las mismas en todos los idiomas para que los enlaces de las apps no se rompan.
+
+- **Textos de las páginas:** `src/i18n/ui/es.ts` es la fuente. `en.ts` y `pt.ts` tienen las mismas claves; si falta
+  una, `npm run check` falla. Los enlaces internos dentro de los textos se escriben en español (`/apoyar/`) y se
+  adaptan solos al idioma.
+- **Datos (apps, juegos, apoyo):** cada entrada de `src/config/site.ts` y `src/data/support.json` lleva sus textos en
+  español y, opcionalmente, `i18n: { en: {…}, pt: {…} }` con los que cambian. Lo que no se traduzca se muestra en español.
+- **Notas de versión:** vienen de GitHub y se muestran tal cual (en español), con un aviso en los otros idiomas.
+- **Páginas:** viven en `src/pages/[...lang]/` y cada archivo genera los tres idiomas. En los componentes se usa
+  `const { t, url } = useI18n(Astro)` y `href={url('/juegos/')}` para enlazar en el idioma actual.
+- **Añadir un idioma:** agrégalo a `locales` y `localeMeta` en `src/i18n/config.ts`, a `astro.config.mjs` (i18n y
+  sitemap), crea `src/i18n/ui/<código>.ts` copiando `en.ts`, regístralo en `src/i18n/index.ts` y añade su `i18n`
+  donde quieras traducir datos.
+
 ## Dónde se cambia cada cosa
 
 | Quiero… | Archivo |
 |---|---|
 | Cambiar enlaces (Discord, Ko-fi, YouTube…) | `src/config/site.ts` → `site.links` |
-| Cambiar textos de una app | `src/config/site.ts` → `apps` y `src/pages/<app>/index.astro` |
+| Cambiar textos de una página | `src/i18n/ui/es.ts` (y su traducción en `en.ts` y `pt.ts`) |
+| Cambiar textos de una app | `src/config/site.ts` → `apps` (`role`, `tagline`, `summary` y sus traducciones en `i18n`) |
 | **Añadir un juego** | `src/config/site.ts` → `games`. Si tiene repo con releases, añádelo a `builds` y la descarga aparece sola |
 | **Otra versión de un port** (p. ej. Android en otro repo) | Añade `{ repo, label }` a `builds` de ese juego: sale un panel más con su propia versión |
-| **Añadir una app nueva** | Añádela a `apps`, copia `src/pages/hivebuzz/` como plantilla y añádela al menú en `Header.astro` |
+| **Añadir una app nueva** | Añádela a `apps`, copia `src/pages/[...lang]/hivebuzz/` como plantilla, añade sus textos a `src/i18n/ui/*.ts` y al menú en `Header.astro` |
 | Colores y tipografía | `src/styles/global.css` (tokens al inicio) |
 | Cómo se nombran los archivos de descarga | `src/lib/assets.ts` |
 | Patrocinadores | `src/data/support.json` → `sponsors` (logos en `public/img/sponsors/`). Ocultos mientras `showSponsors` sea `false` en `src/config/site.ts` |
@@ -76,7 +94,7 @@ Requiere Node 22.23.4 o superior (ver `.nvmrc`).
 | Quitar o renombrar a un donador | `src/data/donors.json` (lo demás lo llena el bot) |
 | PayPal, Ko-fi, cuentas SPEI, metas y niveles | `src/data/support.json` |
 | Número de efectos por juego | Se lee solo de los perfiles de HiveShock; `effects` en `site.ts` es el respaldo |
-| Aviso legal | `src/pages/legal.astro`; cambia `site.legalUpdated` al editarlo |
+| Aviso legal | `src/i18n/ui/es.ts` → `legal.sections` (y en `en.ts`/`pt.ts`); cambia `site.legalUpdated` al editarlo |
 | Ocultar las descargas de los ports | `site.showPortDownloads = false` |
 | **Google Analytics 4** | Variable de repo `PUBLIC_GA_ID` (`G-XXXXXXXXXX`, Settings → Variables). Sin ella no se carga nada. Lógica en `src/scripts/analytics.ts` y `src/lib/analytics.ts`; banner en `ConsentBanner.astro` |
 

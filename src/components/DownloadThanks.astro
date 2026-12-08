@@ -1,27 +1,24 @@
 ---
 import Icon from './Icon.astro';
 import DonateMethods from './DonateMethods.astro';
-import { site } from '../config/site';
+import { useI18n, localizeHtml } from '../i18n';
+const { t, locale } = useI18n(Astro);
+const html = (h: string) => localizeHtml(h, locale);
 ---
 <dialog class="thanks" data-thanks aria-labelledby="thanks-t">
   <form method="dialog" class="close-row">
-    <button class="x" aria-label="Cerrar">×</button>
+    <button class="x" aria-label={t.common.close}>×</button>
   </form>
   <div class="body">
     <span class="hex" aria-hidden="true"><Icon name="download" /></span>
-    <h2 id="thanks-t">Tu descarga de <span data-thanks-app>la app</span> empezó</h2>
-    <p>
-      Es gratis, sin anuncios ni límites, y así va a seguir. Detrás hay una sola persona que la programa, la prueba y
-      le da soporte. Si te sirve en tus lives, tu donación se convierte en horas para seguir mejorándola.
-    </p>
+    <h2 id="thanks-t">{t.thanks.titleBefore}<span data-thanks-app>{t.thanks.theApp}</span>{t.thanks.titleAfter}</h2>
+    <p>{t.thanks.text}</p>
     <DonateMethods variant="compact" idPrefix="dlg" />
-    <p class="small muted">¿Quieres salir en el <a href="/apoyar/#muro">muro de donadores</a>? Al donar por PayPal o SPEI, mándame tu nombre por Discord.</p>
+    <p class="small muted" set:html={html(t.thanks.wall)} />
     <div class="next">
-      <p class="next-title">Mientras se descarga</p>
+      <p class="next-title">{t.thanks.nextTitle}</p>
       <ul>
-        <li><a href={site.links.discord} target="_blank" rel="noopener">Únete al Discord</a> para ayuda y avisos de cada versión.</li>
-        <li>¿Windows muestra «aplicación no reconocida»? Pulsa Más información y luego Ejecutar de todas formas.</li>
-        <li>Al usarla aceptas el <a href="/legal/">aviso legal</a>.</li>
+        {t.thanks.next.map((n) => <li set:html={html(n)} />)}
       </ul>
     </div>
   </div>

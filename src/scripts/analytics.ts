@@ -1,6 +1,8 @@
 // Eventos de GA4 y banner de consentimiento. Solo actúa si el layout cargó gtag
 // (es decir, si PUBLIC_GA_ID es válido). Sin eso, este módulo no hace nada.
 import { classifyLink, downloadParams } from '../lib/analytics';
+import { stripLocale } from '../i18n/config';
+import { pagePath } from './i18n';
 
 const KEY = 'hive:consent';
 const banner = document.querySelector<HTMLElement>('[data-consent]');
@@ -57,7 +59,7 @@ if (window.gtag) {
     if (!a) return;
     const network = classifyLink(a.href, location.hostname);
     if (network) track('outbound_click', { network, link_url: a.href.slice(0, 200), page_path: location.pathname });
-    else if (new URL(a.href, location.href).pathname.startsWith('/apoyar') && !location.pathname.startsWith('/apoyar')) {
+    else if (stripLocale(new URL(a.href, location.href).pathname).startsWith('/apoyar') && !pagePath().startsWith('/apoyar')) {
       track('support_cta', { page_path: location.pathname });
     }
   });

@@ -1,0 +1,98 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductHero from '../../../components/ProductHero.astro';
+import FeatureGrid from '../../../components/FeatureGrid.astro';
+import LatestNotes from '../../../components/LatestNotes.astro';
+import Icon from '../../../components/Icon.astro';
+import { apps, site } from '../../../config/site';
+import { getReleases } from '../../../lib/releases';
+import { softwareJsonLd } from '../../../lib/seo';
+import { langParams, useI18n } from '../../../i18n';
+
+export const getStaticPaths = langParams;
+
+const { t, locale, url } = useI18n(Astro);
+const p = t.hivebuzz;
+const app = apps.hivebuzz;
+const data = await getReleases(app.repo);
+---
+<Base title="HiveBuzz" description={p.description} image="/img/og-hivebuzz.png" jsonLd={softwareJsonLd(app, data, locale)}>
+  <ProductHero app={app} data={data} lead={p.lead} />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{p.featuresTitle}</h2>
+        <p>{p.featuresText}</p>
+      </div>
+      <FeatureGrid items={p.features} />
+    </div>
+  </section>
+
+  <section class="section section--band">
+    <div class="wrap overlays-wrap">
+      <div class="section-head">
+        <h2>{p.overlaysTitle(p.overlays.length)}</h2>
+        <p>{p.overlaysText}</p>
+      </div>
+      <ul class="overlays">
+        {p.overlays.map((o) => <li>{o}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap two">
+      <div class="block">
+        <h2>{p.togetherTitle}</h2>
+        <p class="muted">{p.togetherText}</p>
+      </div>
+      <div class="block">
+        <h2>{p.useShockTitle}</h2>
+        <p class="muted">{p.useShockText}</p>
+        <a class="btn" href={url('/hiveshock/')}>{p.useShockBtn}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--band">
+    <div class="wrap">
+      <LatestNotes data={data} versionsHref="/hivebuzz/versiones/" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap closing">
+      <h2>{p.closingTitle}</h2>
+      <p class="lead">{p.closingText}</p>
+      <a class="btn btn--honey btn--big" href={site.links.discord} target="_blank" rel="noopener"><Icon name="chat" /> {t.common.enterDiscord}</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .overlays {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px;
+  }
+  .overlays li {
+    padding: 14px 16px 14px 44px;
+    position: relative;
+    border-radius: var(--r-sm);
+    background: rgb(6 20 43 / 0.45);
+    border: 1px solid var(--line);
+    font-weight: 700;
+  }
+  .overlays li::before {
+    content: '';
+    position: absolute; left: 16px; top: 50%; translate: 0 -50%;
+    width: 16px; height: 18px;
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+    background: var(--honey);
+  }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 5vw, 64px); }
+  .block { display: grid; gap: 14px; align-content: start; justify-items: start; }
+  .block h2 { font-size: var(--step-2); }
+  .closing { display: grid; gap: 16px; justify-items: start; }
+  @media (max-width: 800px) { .two { grid-template-columns: 1fr; } }
+</style>

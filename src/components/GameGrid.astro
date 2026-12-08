@@ -1,9 +1,11 @@
 ---
 import { gamesWithEffects } from '../lib/effects';
 import { getGameReleases, type BuildReleases } from '../lib/releases';
+import { useI18n } from '../i18n';
 
 interface Props { linkTo?: 'page' | 'anchor' }
 const { linkTo = 'page' } = Astro.props;
+const { t, url } = useI18n(Astro);
 const games = await gamesWithEffects();
 const ports: Record<string, BuildReleases[]> = Object.fromEntries(
   await Promise.all(games.map(async (g) => [g.id, await getGameReleases(g)])),
@@ -14,15 +16,15 @@ const ports: Record<string, BuildReleases[]> = Object.fromEntries(
     const builds = ports[g.id];
     const port = builds[0]?.data;
     const v = port?.latest?.version;
-    const also = builds.slice(1).map((b) => b.build.label).join(' y ');
+    const also = builds.slice(1).map((b) => b.build.label).join(t.gameGrid.and);
     return (
       <li>
-        <a class="game" href={linkTo === 'page' ? `/juegos/#${g.id}` : `#${g.id}`}>
-          <span class="count"><span class="num">{g.effects}</span> efectos</span>
+        <a class="game" href={linkTo === 'page' ? url(`/juegos/#${g.id}`) : `#${g.id}`}>
+          <span class="count"><span class="num">{g.effects}</span> {t.gameGrid.effects}</span>
           <span class="title">{g.title}</span>
           <span class="port">{g.port}</span>
           <span class={`status ${port ? 'status--ready' : ''}`}>
-            {port ? `${g.kind === 'mod' ? 'Mod' : 'Port'} con HiveShock${v ? ` v${v}` : ''}${also ? ` · también ${also}` : ''}` : 'Perfil incluido en HiveShock'}
+            {port ? `${t.gameGrid.withShock(g.kind)}${v ? ` v${v}` : ''}${also ? ` · ${t.gameGrid.also(also)}` : ''}` : t.gameGrid.profileOnly}
           </span>
         </a>
       </li>

@@ -2,6 +2,7 @@ import supportData from '../data/support.json';
 import donorsData from '../data/donors.json';
 import creditsData from '../data/credits.json';
 import { cleanGaId } from '../lib/analytics';
+import type { Translatable } from '../i18n/config';
 // Configuración central del sitio. Todo lo que no viene de los releases vive aquí:
 // enlaces, textos de cada app, juegos compatibles y la forma de apoyar el proyecto.
 
@@ -30,7 +31,15 @@ export const site = {
 
 export type AppId = 'hiveshock' | 'hivebuzz';
 
-export interface AppInfo {
+/** Textos de una app que cambian por idioma. */
+export interface AppText {
+  role: string; // qué es, en tres o cuatro palabras
+  tagline: string;
+  summary: string;
+}
+
+/** Los textos van en español; `i18n.en` / `i18n.pt` los traducen (lo que falte se queda en español). */
+export interface AppInfo extends Translatable<AppText> {
   id: AppId;
   name: string;
   repo: string; // owner/name: solo se usa para leer los releases, nunca se muestra
@@ -40,9 +49,6 @@ export interface AppInfo {
    */
   legacyRepos?: string[];
   logo: string;
-  role: string; // qué es, en tres o cuatro palabras
-  tagline: string;
-  summary: string;
   platforms: Array<'windows' | 'macos' | 'linux' | 'android'>;
   stack: string;
 }
@@ -61,6 +67,20 @@ export const apps: Record<AppId, AppInfo> = {
       'Convierte regalos, chat, follows y bits de TikTok y Twitch en efectos dentro del juego: enemigos, daño, curas, gravedad loca y más.',
     platforms: ['windows', 'macos', 'linux', 'android'],
     stack: '.NET 10 y Avalonia',
+    i18n: {
+      en: {
+        role: 'Your chat inside the game',
+        tagline: 'Your chat plays with you.',
+        summary:
+          'Turns TikTok and Twitch gifts, chat, follows and bits into in-game effects: enemies, damage, healing, crazy gravity and more.',
+      },
+      pt: {
+        role: 'Seu chat dentro do jogo',
+        tagline: 'Seu chat joga com você.',
+        summary:
+          'Transforma presentes, chat, follows e bits do TikTok e da Twitch em efeitos dentro do jogo: inimigos, dano, curas, gravidade maluca e mais.',
+      },
+    },
   },
   hivebuzz: {
     id: 'hivebuzz',
@@ -73,6 +93,20 @@ export const apps: Record<AppId, AppInfo> = {
       'Alertas, voz (TTS), overlays para OBS, metas, timers, puntos, ruleta y encuestas. Todo corre en tu PC, sin cuentas ni servidores.',
     platforms: ['windows', 'macos', 'linux'],
     stack: 'Tauri 2, Rust y React',
+    i18n: {
+      en: {
+        role: 'Alerts, voice and overlays',
+        tagline: 'Your stream, with its own voice and screen.',
+        summary:
+          'Alerts, voice (TTS), OBS overlays, goals, timers, points, wheel and polls. Everything runs on your PC, with no accounts or servers.',
+      },
+      pt: {
+        role: 'Alertas, voz e overlays',
+        tagline: 'Sua live, com voz e tela próprias.',
+        summary:
+          'Alertas, voz (TTS), overlays para OBS, metas, timers, pontos, roleta e enquetes. Tudo roda no seu PC, sem contas nem servidores.',
+      },
+    },
   },
 };
 
@@ -83,7 +117,15 @@ export interface GameBuild {
   label: string;
 }
 
-export interface Game {
+/** Textos de un juego que cambian por idioma. */
+export interface GameText {
+  howTo: string;
+  /** Pasos de instalación (HTML) que se muestran bajo el botón de descarga. Útil para mods, que no llevan instalador. */
+  install?: string;
+  sample: string[]; // ejemplos reales de regalo → efecto del perfil
+}
+
+export interface Game extends Translatable<GameText> {
   id: string;
   title: string;
   port: string;
@@ -96,10 +138,6 @@ export interface Game {
    */
   builds?: GameBuild[];
   kind: 'port' | 'mod';
-  howTo: string;
-  /** Pasos de instalación (HTML) que se muestran bajo el botón de descarga. Útil para mods, que no llevan instalador. */
-  install?: string;
-  sample: string[]; // ejemplos reales de regalo → efecto del perfil
 }
 
 // Los conteos de efectos salen de config/profiles/*/effects.json en HiveShock.
@@ -115,6 +153,10 @@ export const games: Game[] = [
     kind: 'port',
     howTo: 'Entra en una partida y activa HiveShock en el menú Cheats.',
     sample: ['Un cucco', 'Stick invertido 20 s', 'Un hada', 'Enemigo aleatorio'],
+    i18n: {
+      en: { howTo: 'Start a game and enable HiveShock in the Cheats menu.', sample: ['A cucco', 'Inverted stick 20 s', 'A fairy', 'Random enemy'] },
+      pt: { howTo: 'Entre em uma partida e ative o HiveShock no menu Cheats.', sample: ['Um cucco', 'Analógico invertido 20 s', 'Uma fada', 'Inimigo aleatório'] },
+    },
   },
   {
     id: 'ocarina-of-time',
@@ -129,6 +171,10 @@ export const games: Game[] = [
     kind: 'port',
     howTo: 'Entra en una partida y activa HiveShock en Enhancements.',
     sample: ['Dark Link', 'Ganon bestia', 'Flare Dancer', '+10 rupias'],
+    i18n: {
+      en: { howTo: 'Start a game and enable HiveShock in Enhancements.', sample: ['Dark Link', 'Beast Ganon', 'Flare Dancer', '+10 rupees'] },
+      pt: { howTo: 'Entre em uma partida e ative o HiveShock em Enhancements.', sample: ['Dark Link', 'Ganon fera', 'Flare Dancer', '+10 rupias'] },
+    },
   },
   {
     id: 'twilight-princess',
@@ -141,6 +187,18 @@ export const games: Game[] = [
     howTo: 'Entra en una partida y activa el puente en el menú Mods.',
     install: 'Copia el archivo <code>.dusk</code> a <code>%APPDATA%\\TwilitRealm\\Dusklight\\mods</code> y abre Dusklight.',
     sample: ['Manada de bokoblins', 'Botas de hierro', 'Bestia de las Sombras', 'Llena el farol'],
+    i18n: {
+      en: {
+        howTo: 'Start a game and enable the bridge in the Mods menu.',
+        install: 'Copy the <code>.dusk</code> file to <code>%APPDATA%\\TwilitRealm\\Dusklight\\mods</code> and open Dusklight.',
+        sample: ['Bokoblin horde', 'Iron Boots', 'Shadow Beast', 'Refill the lantern'],
+      },
+      pt: {
+        howTo: 'Entre em uma partida e ative a ponte no menu Mods.',
+        install: 'Copie o arquivo <code>.dusk</code> para <code>%APPDATA%\\TwilitRealm\\Dusklight\\mods</code> e abra o Dusklight.',
+        sample: ['Bando de bokoblins', 'Botas de ferro', 'Fera das Sombras', 'Encher a lanterna'],
+      },
+    },
   },
   {
     id: 'super-mario-64',
@@ -151,6 +209,10 @@ export const games: Game[] = [
     kind: 'port',
     howTo: 'Abre Network › HiveShock y activa Enable HiveShock.',
     sample: ['Cáscara de plátano', 'Un Bob-omb', 'Gravedad baja 20 s', 'Hongo venenoso'],
+    i18n: {
+      en: { howTo: 'Open Network › HiveShock and turn on Enable HiveShock.', sample: ['Banana peel', 'A Bob-omb', 'Low gravity 20 s', 'Poison mushroom'] },
+      pt: { howTo: 'Abra Network › HiveShock e ative Enable HiveShock.', sample: ['Casca de banana', 'Um Bob-omb', 'Gravidade baixa 20 s', 'Cogumelo venenoso'] },
+    },
   },
   {
     id: 'banjo-kazooie',
@@ -161,6 +223,10 @@ export const games: Game[] = [
     kind: 'mod',
     howTo: 'Instala el mod HiveShock y actívalo en el menú de mods.',
     sample: ['Snippet mutante', 'Salto gigante', 'Cámara lenta', 'Emboscada'],
+    i18n: {
+      en: { howTo: 'Install the HiveShock mod and enable it in the mods menu.', sample: ['Mutant Snippet', 'Giant jump', 'Slow motion', 'Ambush'] },
+      pt: { howTo: 'Instale o mod HiveShock e ative-o no menu de mods.', sample: ['Snippet mutante', 'Pulo gigante', 'Câmera lenta', 'Emboscada'] },
+    },
   },
 ];
 
@@ -180,11 +246,11 @@ export const totalEffects = games.reduce((n, g) => n + g.effects, 0);
 // ---------- Apoyo al proyecto ----------
 // Lo que se edita a mano vive en src/data/support.json; los donadores, en src/data/donors.json.
 
-export interface WorkArea {
+export interface WorkArea extends Translatable<{ title: string; text: string }> {
   icon: string;
-  title: string;
-  text: string;
 }
+export type Tier = Translatable<{ name: string; when: string; perks: string[] }> & { id: TierId; featured?: boolean };
+type MethodText = Translatable<{ label: string; text: string }>;
 export interface SpeiAccount { bank: string; clabe: string }
 export type TierId = 'abeja' | 'obrera' | 'reina';
 export interface Supporter { name: string; url?: string; logo?: string }
@@ -203,12 +269,12 @@ export const support = supportData as unknown as {
   trackTotals: boolean;
   usdToMxn: number;
   methods: {
-    paypal: { label: string; href: string; text: string };
-    kofi: { label: string; href: string; text: string };
-    spei: { label: string; text: string; holder: string; concept: string; accounts: SpeiAccount[] };
+    paypal: MethodText & { href: string };
+    kofi: MethodText & { href: string };
+    spei: MethodText & { holder: string; concept: string; accounts: SpeiAccount[] };
   };
   work: WorkArea[];
-  tiers: Array<{ id: TierId; name: string; when: string; perks: string[]; featured?: boolean }>;
+  tiers: Tier[];
   sponsors: Supporter[];
 };
 

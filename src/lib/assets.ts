@@ -77,33 +77,67 @@ function detectKind(n: string, ext: string): Kind {
   return 'other';
 }
 
-function labelFor(kind: Kind, ext: string, platform?: Platform, arch?: Arch): string {
+/** Nombres de cada tipo de archivo; {e} = extensión, {what}/{chip} para las variantes de Mac. */
+export interface AssetLabels {
+  dmg: string;
+  apk: string;
+  installer: string;
+  package: string;
+  appimage: string;
+  dusk: string;
+  portable: string;
+  update: string;
+  checksum: string;
+  forChip: string;
+}
+
+/** Etiquetas en español (idioma principal). Las traducciones viven en src/i18n/ui/<idioma>.ts → assets. */
+export const esAssetLabels: AssetLabels = {
+  dmg: 'Imagen de disco {e}',
+  apk: 'APK {e}',
+  installer: 'Instalador {e}',
+  package: 'Paquete {e}',
+  appimage: 'AppImage portable',
+  dusk: 'Mod {e}',
+  portable: 'Portable {e}',
+  update: 'Actualización {e}',
+  checksum: 'Sumas SHA-256',
+  forChip: '{what} para {chip}',
+};
+
+const fill = (tpl: string, vars: Record<string, string>) => tpl.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? '');
+
+function labelFor(kind: Kind, ext: string, platform?: Platform, arch?: Arch, L: AssetLabels = esAssetLabels): string {
   const e = '.' + ext.replace('appimage', 'AppImage');
-  let what: string;
+  let tpl: string;
   switch (kind) {
     case 'installer':
-      what = ext === 'dmg' ? `Imagen de disco ${e}` : ext === 'apk' ? `APK ${e}` : `Instalador ${e}`;
+      tpl = ext === 'dmg' ? L.dmg : ext === 'apk' ? L.apk : L.installer;
       break;
     case 'package':
-      what = `Paquete ${e}`;
+      tpl = L.package;
       break;
     case 'portable':
-      what = ext === 'appimage' ? `AppImage portable` : ext === 'dusk' ? `Mod ${e}` : `Portable ${e}`;
+      tpl = ext === 'appimage' ? L.appimage : ext === 'dusk' ? L.dusk : L.portable;
       break;
     case 'update':
-      what = `Actualización ${e}`;
+      tpl = L.update;
       break;
     case 'checksum':
-      return 'Sumas SHA-256';
+      return L.checksum;
     default:
-      what = e;
+      tpl = '{e}';
   }
+  const what = fill(tpl, { e });
   if (platform === 'macos' && arch && arch !== 'universal') {
-    return `${what} para ${arch === 'arm64' ? 'Apple Silicon' : 'Intel'}`;
+    return fill(L.forChip, { what, chip: arch === 'arm64' ? 'Apple Silicon' : 'Intel' });
   }
   if (platform === 'linux' && arch === 'arm64') return `${what} ARM64`;
   return what;
 }
+
+/** Etiqueta de un archivo en otro idioma (la de `classify` está en español). */
+export const assetLabel = (a: Asset, labels: AssetLabels): string => labelFor(a.kind, a.ext, a.platform, a.arch, labels);
 
 function rankFor(kind: Kind, ext: string, platform?: Platform, arch?: Arch): number {
   const base: Record<string, number> = { exe: 0, dmg: 0, apk: 0, dusk: 0, appimage: 1, msi: 3, deb: 4, rpm: 5, zip: 2 };
@@ -151,14 +185,18 @@ export function byPlatform(assets: Asset[]): Partial<Record<Platform, Asset[]>> 
   return out;
 }
 
-export function formatSize(bytes: number): string {
+/** Tamaño en MB. Coma decimal salvo en inglés (`locale` = código de idioma: es, en, pt…). */
+export function formatSize(bytes: number, locale = 'es'): string {
   if (!bytes) return '';
   const mb = bytes / 1024 / 1024;
-  return mb >= 100 ? `${Math.round(mb)} MB` : `${mb.toFixed(1).replace('.', ',')} MB`;
+  if (mb >= 100) return `${Math.round(mb)} MB`;
+  const n = mb.toFixed(1);
+  return `${locale.startsWith('en') ? n : n.replace('.', ',')} MB`;
 }
 
-export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Mexico_City' });
+/** Fecha corta (hora de México, donde se publican las versiones). `dateLocale` = es-MX, en-US, pt-BR… */
+export function formatDate(iso: string, dateLocale = 'es-MX'): string {
+  return new Date(iso).toLocaleDateString(dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'America/Mexico_City' });
 }
 
 export function archLabel(a: Asset): string {

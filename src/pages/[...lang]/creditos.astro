@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import CreditList from '../../components/CreditList.astro';
+import { credits } from '../../config/site';
+import { langParams, useI18n } from '../../i18n';
+
+export const getStaticPaths = langParams;
+const { t } = useI18n(Astro);
+const c = t.credits;
+---
+<Base title={c.title} description={c.description}>
+  <section class="hero honeycomb">
+    <div class="wrap hero-inner">
+      <h1>{c.title}</h1>
+      <p class="lead">{c.lead}</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      {credits.length > 0 ? <CreditList people={credits} /> : <p class="muted">{c.empty}</p>}
+      <p class="muted small after" set:html={c.missing} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(40px, 6vw, 80px); border-bottom: 1px solid var(--line); }
+  .hero-inner { display: grid; gap: 18px; justify-items: start; }
+  .after { margin-top: 28px; }
+</style>

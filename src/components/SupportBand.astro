@@ -1,35 +1,34 @@
 ---
 import Icon from './Icon.astro';
 import { site, sponsors } from '../config/site';
+import { useI18n } from '../i18n';
+const { t, url } = useI18n(Astro);
 ---
 <section class="sband" aria-labelledby="sband-t">
   <div class="wrap sband-inner">
     <div class="copy">
-      <h2 id="sband-t">Gratis gracias a quienes apoyan</h2>
-      <p>
-        No hay versión de pago, anuncios ni funciones bloqueadas. Todo lo programa, prueba y mantiene una sola persona,
-        y las donaciones por PayPal, Ko-fi o transferencia se convierten en horas para seguir haciéndolo.
-      </p>
+      <h2 id="sband-t">{t.sband.title}</h2>
+      <p>{t.sband.text}</p>
       <div class="btn-row">
-        <a class="btn btn--ember btn--big" href="/apoyar/#donar"><Icon name="heart" /> Donar</a>
-        <a class="btn btn--ghost" href={site.showSponsors ? '/apoyar/#patrocinar' : '/apoyar/#muro'}>{site.showSponsors ? 'Patrocinios y donadores' : 'Muro de donadores'}</a>
+        <a class="btn btn--ember btn--big" href={url('/apoyar/#donar')}><Icon name="heart" /> {t.sband.donate}</a>
+        <a class="btn btn--ghost" href={url(site.showSponsors ? '/apoyar/#patrocinar' : '/apoyar/#muro')}>{site.showSponsors ? t.sband.sponsorsAndDonors : t.sband.wall}</a>
       </div>
     </div>
     {site.showSponsors && (
-    <ul class="slots" aria-label="Patrocinadores">
+    <ul class="slots" aria-label={t.sband.sponsors}>
       {sponsors.length > 0
         ? sponsors.slice(0, 4).map((s) => (
             <li class="slot slot--on">
-              <a href={s.url ?? '/apoyar/'} target="_blank" rel="noopener">
+              <a href={s.url ?? url('/apoyar/')} target="_blank" rel="noopener">
                 {s.logo ? <img src={s.logo} alt={s.name} loading="lazy" /> : <span>{s.name}</span>}
               </a>
             </li>
           ))
         : [0, 1, 2].map((i) => (
             <li class="slot">
-              <a href="/apoyar/#patrocinar">
+              <a href={url('/apoyar/#patrocinar')}>
                 <span class="slot-hex" aria-hidden="true"></span>
-                <span>{i === 0 ? 'Tu marca aquí' : 'Lugar disponible'}</span>
+                <span>{i === 0 ? t.sband.yourBrand : t.sband.available}</span>
               </a>
             </li>
           ))}

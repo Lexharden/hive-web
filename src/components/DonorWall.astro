@@ -3,12 +3,14 @@
 import TierBadge from './TierBadge.astro';
 import { support, type Donor } from '../config/site';
 import { platforms, displayHandle } from '../lib/socials.js';
+import { useI18n, tr } from '../i18n';
 
 interface Props { donors: Donor[] }
 const { donors } = Astro.props;
-const tierName = Object.fromEntries(support.tiers.map((t) => [t.id, t.name]));
+const { t, locale, meta } = useI18n(Astro);
+const tierName = Object.fromEntries(support.tiers.map((x) => [x.id, tr(x, locale).name]));
 const month = (ym?: string) =>
-  ym ? new Date(`${ym}-15T12:00:00Z`).toLocaleDateString('es-MX', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
+  ym ? new Date(`${ym}-15T12:00:00Z`).toLocaleDateString(meta.dateLocale, { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 ---
 <ul class="wall">
   {donors.map((d) => {
@@ -19,9 +21,9 @@ const month = (ym?: string) =>
         <TierBadge tier={tier} size={tier === 'reina' ? 78 : 56} />
         <div class="who">
           <p class="name">{d.name}</p>
-          <p class="tier">{tierName[tier]}{d.since && ` desde ${month(d.since)}`}</p>
+          <p class="tier">{tierName[tier]}{d.since && t.donorWall.since(month(d.since))}</p>
           {links.length > 0 && (
-            <ul class="links" aria-label={`Canales de ${d.name}`}>
+            <ul class="links" aria-label={t.donorWall.channelsOf(d.name)}>
               {links.map(([p, h]) => (
                 <li>
                   <a href={platforms[p as keyof typeof platforms].url(h)} target="_blank" rel="noopener nofollow ugc">

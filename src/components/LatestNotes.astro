@@ -1,17 +1,20 @@
 ---
 import type { RepoReleases } from '../lib/releases';
 import { formatDate } from '../lib/assets';
+import { useI18n } from '../i18n';
 interface Props { data: RepoReleases; versionsHref: string }
 const { data, versionsHref } = Astro.props;
+const { t, meta, url } = useI18n(Astro);
 const rel = data.latest;
 ---
 {rel && (
   <div class="latest">
     <div class="latest-head">
-      <h2>Qué trae la v{rel.version}</h2>
-      <p class="muted">Publicada el {formatDate(rel.publishedAt)}. <a href={versionsHref}>Ver todas las versiones</a></p>
+      <h2>{t.latest.title(rel.version)}</h2>
+      <p class="muted">{t.latest.published(formatDate(rel.publishedAt, meta.dateLocale))} <a href={url(versionsHref)}>{t.latest.all}</a></p>
+      {t.latest.notesLang && <p class="muted small">{t.latest.notesLang}</p>}
     </div>
-    <div class="notes" set:html={rel.bodyHtml} />
+    <div class="notes" lang="es" set:html={rel.bodyHtml} />
   </div>
 )}
 

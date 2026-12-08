@@ -1,0 +1,147 @@
+---
+import Base from '../../layouts/Base.astro';
+import LiveConsole from '../../components/LiveConsole.astro';
+import AppCard from '../../components/AppCard.astro';
+import GameGrid from '../../components/GameGrid.astro';
+import Faq from '../../components/Faq.astro';
+import Icon from '../../components/Icon.astro';
+import SupportBand from '../../components/SupportBand.astro';
+import { apps, site, games } from '../../config/site';
+import { totalEffectsLive } from '../../lib/effects';
+import { getReleases } from '../../lib/releases';
+import { langParams, useI18n } from '../../i18n';
+
+export const getStaticPaths = langParams;
+
+const { t, url } = useI18n(Astro);
+const h = t.home;
+const shock = await getReleases(apps.hiveshock.repo);
+const buzz = await getReleases(apps.hivebuzz.repo);
+const totalEffects = await totalEffectsLive();
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'Hive',
+  url: site.url,
+  founder: site.owner,
+  sameAs: [site.links.youtube, site.links.instagram],
+};
+---
+<Base jsonLd={jsonLd}>
+  <section class="hero honeycomb">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>{h.h1}</h1>
+        <p class="lead">{h.lead}</p>
+        <div class="btn-row">
+          <a class="btn btn--honey btn--big" href={url('/hiveshock/#descargar')}><Icon name="download" /> {h.downloadShock}</a>
+          <a class="btn btn--big" href={url('/hivebuzz/#descargar')}>{h.downloadBuzz}</a>
+        </div>
+        <ul class="facts">
+          <li><strong>{games.length}</strong> {h.factGames}</li>
+          <li><strong>{totalEffects}</strong> {h.factEffects}</li>
+          <li><strong>TikTok</strong> {h.factAnd} <strong>Twitch</strong></li>
+        </ul>
+      </div>
+      <LiveConsole />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{h.appsTitle}</h2>
+        <p>{h.appsText}</p>
+      </div>
+      <div class="apps">
+        <AppCard app={apps.hiveshock} data={shock} tone="ember" points={h.shockPoints} />
+        <AppCard app={apps.hivebuzz} data={buzz} tone="honey" points={h.buzzPoints} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--band">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{h.gamesTitle}</h2>
+        <p>{h.gamesText}</p>
+      </div>
+      <GameGrid />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{h.stepsTitle}</h2>
+      </div>
+      <ol class="steps">
+        {h.steps.map((st) => (
+          <li>
+            <h3>{st.h}</h3>
+            <p>{st.p}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="community">
+    <div class="wrap community-inner">
+      <div>
+        <h2>{h.communityTitle}</h2>
+        <p>{h.communityText}</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--big community-btn" href={site.links.discord} target="_blank" rel="noopener"><Icon name="chat" /> {h.joinDiscord}</a>
+        <a class="btn btn--ghost community-ghost" href={site.links.youtube} target="_blank" rel="noopener"><Icon name="play" /> {h.watchYoutube}</a>
+      </div>
+    </div>
+  </section>
+
+  <SupportBand />
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>{h.faqTitle}</h2>
+      </div>
+      <Faq items={h.faq} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(40px, 7vw, 88px) clamp(48px, 7vw, 96px); border-bottom: 1px solid var(--line); }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
+  .hero-copy { display: grid; gap: 24px; justify-items: start; min-width: 0; }
+  .facts { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; color: var(--mist); }
+  .facts strong { color: var(--paper); font-weight: 800; }
+  .apps { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 32px); }
+  .steps {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    counter-reset: step;
+  }
+  .steps li { counter-increment: step; display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 3px solid var(--honey); }
+  .steps li::before {
+    content: counter(step);
+    font-family: var(--font-display);
+    font-size: 2.6rem; line-height: 1;
+    color: var(--honey);
+  }
+  .steps p { color: var(--mist); }
+  .community { background: var(--honey); color: var(--ink); border-block: var(--stroke); }
+  .community-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; padding-block: clamp(44px, 6vw, 72px); }
+  .community-inner > div:first-child { display: grid; gap: 12px; max-width: 40rem; }
+  .community p { font-size: var(--step-1); line-height: 1.45; }
+  .community-btn { --b-bg: var(--ink); --b-fg: var(--honey); box-shadow: 0 5px 0 rgb(6 20 43 / 0.35); }
+  .community-btn:hover { background: var(--navy); }
+  .community-ghost { color: var(--ink); border-color: rgb(6 20 43 / 0.35); }
+  .community-ghost:hover { color: var(--ink); background: rgb(6 20 43 / 0.08); }
+  @media (max-width: 900px) {
+    .hero-grid, .apps { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+  }
+</style>

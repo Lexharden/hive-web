@@ -3,10 +3,16 @@
 // variant="full": tarjetas para /apoyar/. variant="compact": botones y SPEI plegable (diálogo de descarga).
 import Icon from './Icon.astro';
 import { support } from '../config/site';
+import { useI18n, tr } from '../i18n';
 
 interface Props { variant?: 'full' | 'compact'; idPrefix?: string }
 const { variant = 'full', idPrefix = 'm' } = Astro.props;
-const { paypal, kofi, spei } = support.methods;
+const { t, locale } = useI18n(Astro);
+const paypal = tr(support.methods.paypal, locale);
+const kofi = tr(support.methods.kofi, locale);
+const spei = tr(support.methods.spei, locale);
+// Textos para el botón «Copiar» (scripts/support.ts los lee del propio botón).
+const copyAttrs = { 'data-copied-label': t.client.copied, 'data-fallback-label': t.client.selectCopy };
 const fmt = (c: string) => c.replace(/(\d{4})(?=\d)/g, '$1 ');
 ---
 {variant === 'full' ? (
@@ -14,12 +20,12 @@ const fmt = (c: string) => c.replace(/(\d{4})(?=\d)/g, '$1 ');
     <article class="m">
       <h3>{paypal.label}</h3>
       <p>{paypal.text}</p>
-      <a class="btn btn--honey" href={paypal.href} target="_blank" rel="noopener">Donar con PayPal</a>
+      <a class="btn btn--honey" href={paypal.href} target="_blank" rel="noopener">{t.donate.paypal}</a>
     </article>
     <article class="m">
       <h3>{kofi.label}</h3>
       <p>{kofi.text}</p>
-      <a class="btn btn--honey" href={kofi.href} target="_blank" rel="noopener">Donar en Ko-fi</a>
+      <a class="btn btn--honey" href={kofi.href} target="_blank" rel="noopener">{t.donate.kofi}</a>
     </article>
     <article class="m m--spei" id="spei">
       <h3>{spei.label}</h3>
@@ -29,13 +35,13 @@ const fmt = (c: string) => c.replace(/(\d{4})(?=\d)/g, '$1 ');
           <li>
             <span class="bank">{a.bank}</span>
             <code id={`${idPrefix}-clabe-${i}`} class="clabe">{fmt(a.clabe)}</code>
-            <button class="copy" type="button" data-copy={a.clabe} data-copy-target={`${idPrefix}-clabe-${i}`}>Copiar CLABE</button>
+            <button class="copy" type="button" data-copy={a.clabe} data-copy-target={`${idPrefix}-clabe-${i}`} {...copyAttrs}>{t.donate.copyClabe}</button>
           </li>
         ))}
       </ul>
       <dl class="meta">
-        <div><dt>Titular</dt><dd>{spei.holder}</dd></div>
-        <div><dt>Concepto</dt><dd>{spei.concept}</dd></div>
+        <div><dt>{t.donate.holder}</dt><dd>{spei.holder}</dd></div>
+        <div><dt>{t.donate.concept}</dt><dd>{spei.concept}</dd></div>
       </dl>
     </article>
   </div>
@@ -46,17 +52,17 @@ const fmt = (c: string) => c.replace(/(\d{4})(?=\d)/g, '$1 ');
       <a class="btn" href={kofi.href} target="_blank" rel="noopener">Ko-fi</a>
     </div>
     <details class="spei-fold">
-      <summary>Transferencia SPEI desde México, sin comisiones</summary>
+      <summary>{t.donate.speiFold}</summary>
       <ul class="accounts">
         {spei.accounts.map((a, i) => (
           <li>
             <span class="bank">{a.bank}</span>
             <code id={`${idPrefix}-clabe-${i}`} class="clabe">{fmt(a.clabe)}</code>
-            <button class="copy" type="button" data-copy={a.clabe} data-copy-target={`${idPrefix}-clabe-${i}`}>Copiar</button>
+            <button class="copy" type="button" data-copy={a.clabe} data-copy-target={`${idPrefix}-clabe-${i}`} {...copyAttrs}>{t.donate.copy}</button>
           </li>
         ))}
       </ul>
-      <p class="small muted">A nombre de {spei.holder}. Concepto: {spei.concept}.</p>
+      <p class="small muted">{t.donate.speiSmall(spei.holder, spei.concept)}</p>
     </details>
   </div>
 )}
