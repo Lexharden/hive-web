@@ -446,7 +446,7 @@ export const es = {
     ],
   },
   docs: {
-    nav: 'Docs',
+    nav: 'SDK',
     title: 'Documentación',
     sdk: 'SDK de HiveShock',
     description: 'Integra HiveShock en tu juego, port o mod: protocolo, perfiles, guías paso a paso y receptores listos para C++, C# y Lua.',
@@ -477,6 +477,23 @@ export const es = {
     devs: 'Desarrolladores',
     protocol: 'Protocolo',
     llms: 'llms.txt para tu IA',
+    toGuide: '¿Solo quieres usar la app? Lee la guía',
+  },
+  guide: {
+    nav: 'Guía',
+    title: 'Guía de HiveShock',
+    description: 'Cómo usar HiveShock paso a paso: instalarlo, elegir el juego, configurar regalos, chat, metas y Twitch, poner los overlays en OBS y resolver problemas.',
+    menu: 'Menú de la guía',
+    sections: { empezar: 'Empezar', configurar: 'Configurar', directo: 'En directo', mas: 'Más' } as Record<string, string>,
+    /** Aviso en las páginas sin traducir. Vacío en español. */
+    onlySpanish: '',
+    toSdk: '¿Programas? Haz tu juego compatible',
+    ctaTitle: '¿Primera vez con HiveShock?',
+    ctaText: 'La guía te lleva del primer arranque a tu primer directo con efectos, con capturas de cada pantalla.',
+    ctaBtn: 'Leer la guía',
+    firstLive: 'Tu primer directo',
+    troubleshooting: 'Solución de problemas',
+    users: 'Guía de uso',
   },
   notFound: {
     title: 'Página no encontrada',
@@ -488,6 +505,8 @@ export const es = {
   /** Textos que usan los scripts del navegador (se pasan como JSON en el layout). */
   client: {
     copyCode: 'Copiar',
+    zoomImage: 'Ampliar la imagen',
+    closeImage: 'Cerrar',
     copied: 'Copiada',
     selectCopy: 'Selecciónala y cópiala',
     shock: ['¡Shock!', 'Tu chat acaba de mandarte un rayo.'] as Toast,

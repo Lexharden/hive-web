@@ -23,12 +23,13 @@ const year = new Date().getFullYear();
       <p class="col-title">{t.common.games}</p>
       {games.map((g) => <a href={url(`/juegos/#${g.id}`)}>{g.title}</a>)}
     </nav>
-    <nav aria-label={t.docs.devs}>
-      <p class="col-title">{t.docs.devs}</p>
-      <a href={url('/docs/')}>{t.docs.title}</a>
-      <a href={url('/docs/guias/elige-tu-camino/')}>{t.docs.sections.guias}</a>
+    <nav aria-label={t.docs.title}>
+      <p class="col-title">{t.docs.title}</p>
+      <a href={url('/guia/')}>{t.guide.users}</a>
+      <a href={url('/guia/primer-directo/')}>{t.guide.firstLive}</a>
+      <a href={url('/guia/problemas/')}>{t.guide.troubleshooting}</a>
+      <a href={url('/docs/')}>{t.docs.sdk}</a>
       <a href={url('/docs/protocolo/')}>{t.docs.protocol}</a>
-      <a href={url('/docs/archivos/')}>{t.docs.filesTitle}</a>
       <a href="/llms.txt">{t.docs.llms}</a>
     </nav>
     <nav aria-label={t.footer.community}>

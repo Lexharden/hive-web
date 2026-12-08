@@ -77,10 +77,57 @@ La documentación para integrar HiveShock en un juego **no se escribe aquí**: s
   web los convierte en páginas, descargas o enlaces al repo. `npm test` prueba esas reglas.
 - **Traducir una página:** añade al SDK `guias/04-port-decomp.en.md` (o `.pt.md`). Mientras no exista, `/en/docs/…`
   muestra el original con un aviso y su canonical apunta a la versión en español. Al traducir todo un idioma, quítalo
-  de `untranslatedDocs` en `astro.config.mjs` para que entre al sitemap.
+  de `untranslated.docs` en `astro.config.mjs` para que entre al sitemap.
 - **Ver cambios sin publicarlos:** `SDK_DIR=/ruta/a/HiveShock/sdk npm run dev`.
 - **Copia de respaldo:** `src/data/sdk/` se usa sin red. Actualízala con `npm run sdk` (o `npm run sdk -- /ruta/al/sdk`).
   En CI, si GitHub falla, el build falla en vez de publicar la copia.
+
+## Guía de uso (`/guia/`)
+
+El manual de la app para streamers. A diferencia del SDK, **se escribe aquí**, en `src/content/guia/<idioma>/`:
+
+| Archivo | En la web |
+| --- | --- |
+| `src/content/guia/es/index.md` | `/guia/` |
+| `src/content/guia/es/regalos.md` | `/guia/regalos/` (y `/en/guia/regalos/`, `/pt/guia/regalos/`) |
+
+Cada página empieza con:
+
+```yaml
+---
+title: Regalos de TikTok        # título de la página
+navTitle: Regalos               # opcional: texto más corto para el menú
+description: Para buscadores y redes, máximo 200 caracteres.
+section: configurar             # empezar | configurar | directo | mas (GUIDE_SECTIONS, src/lib/guide-paths.ts)
+order: 3                        # posición dentro de su sección
+---
+```
+
+- **Enlaces:** absolutos y sin idioma (`/guia/metas/`, `/juegos/#majoras-mask`); la web les pone `/en/` o `/pt/`.
+- **Capturas:** `![Texto alternativo](../../../assets/guia/es/tiktok-regalos.webp "Pie de foto")`. Con título sale
+  como figura con pie; Astro la optimiza y en la web se amplía con un clic.
+- **Avisos:** como en GitHub, `> [!NOTE]`, `> [!TIP]`, `> [!IMPORTANT]`, `> [!WARNING]` o `> [!CAUTION]` en la
+  primera línea de una cita. **Pasos numerados grandes:** una lista ordenada dentro de `<div class="steps">` (con
+  líneas en blanco alrededor). **Teclas:** `<kbd>Ctrl</kbd>+<kbd>S</kbd>`. Todo esto lo hace
+  `src/lib/markdown-extras.mjs`, que vale también para el SDK.
+- **Traducir:** copia la página a `src/content/guia/en/` (o `pt/`) con el mismo nombre. Mientras no exista, se muestra
+  la de español con un aviso; al traducir todo un idioma, quítalo de `untranslated.guia` en `astro.config.mjs`.
+- `npm test` comprueba secciones, órdenes repetidos y que existan las capturas.
+
+### Capturas de la app
+
+Las capturas no se hacen a mano: `tools/capturas-app/` abre HiveShock sin ventana, con datos de ejemplo, y fotografía
+cada pantalla. Necesita .NET 10, ImageMagick y el repo `HiveShock-Avalonia` (por defecto en `../Cs/HiveShock-Avalonia`
+junto a este repo, o indícalo con `HIVESHOCK_DIR`).
+
+```bash
+tools/capturas-app/capturar.sh             # español, tema oscuro → src/assets/guia/es/
+tools/capturas-app/capturar.sh en          # inglés → src/assets/guia/en/
+HIVESHOCK_DIR=/ruta/a/HiveShock-Avalonia tools/capturas-app/capturar.sh
+```
+
+Solo guarda las capturas que alguna página usa. Para una pantalla nueva, añade su `Shot("nombre")` en
+`tools/capturas-app/Program.cs` y su referencia en el Markdown. Vuelve a correrlo cuando cambie la interfaz.
 
 ## Idiomas
 
@@ -119,6 +166,7 @@ Brasil** (`/pt/juegos/`). Las rutas son las mismas en todos los idiomas para que
 | PayPal, Ko-fi, cuentas SPEI, metas y niveles | `src/data/support.json` |
 | Número de efectos por juego | Se lee solo de los perfiles de HiveShock; `effects` en `site.ts` es el respaldo |
 | Documentación para integrar juegos | El SDK del repo público `Lexharden/HiveShock` (ver «Documentación del SDK») |
+| Guía de uso de la app | `src/content/guia/` y sus capturas con `tools/capturas-app/` (ver «Guía de uso») |
 | Aviso legal | `src/i18n/ui/es.ts` → `legal.sections` (y en `en.ts`/`pt.ts`); cambia `site.legalUpdated` al editarlo |
 | Ocultar las descargas de los ports | `site.showPortDownloads = false` |
 | **Google Analytics 4** | Variable de repo `PUBLIC_GA_ID` (`G-XXXXXXXXXX`, Settings → Variables). Sin ella no se carga nada. Lógica en `src/scripts/analytics.ts` y `src/lib/analytics.ts`; banner en `ConsentBanner.astro` |
