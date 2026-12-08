@@ -8,7 +8,7 @@ import Footer from '../components/Footer.astro';
 import DownloadThanks from '../components/DownloadThanks.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import { site } from '../config/site';
-import { useI18n, locales, localeMeta, localizePath, stripLocale, defaultLocale } from '../i18n';
+import { useI18n, locales, localeMeta, localizePath, stripLocale, defaultLocale, type Locale } from '../i18n';
 
 interface Props {
   title?: string;
@@ -17,16 +17,21 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Página sin versiones por idioma ni indexación (404). */
   standalone?: boolean;
+  /**
+   * Idiomas en los que el contenido existe de verdad (por defecto, todos). En los demás la página se muestra con el
+   * contenido original y su canonical apunta a la versión en el idioma principal, para no duplicarla ante buscadores.
+   */
+  contentLocales?: Locale[];
 }
 const { t, locale, meta } = useI18n(Astro);
-const { title, description = t.meta.description, image = '/img/og.png', jsonLd, standalone = false } = Astro.props;
+const { title, description = t.meta.description, image = '/img/og.png', jsonLd, standalone = false, contentLocales = [...locales] } = Astro.props;
 const fullTitle = title ? `${title} | Hive` : t.meta.defaultTitle;
 const base = Astro.site ?? site.url;
-const canonical = new URL(Astro.url.pathname, base).href;
 const ogImage = new URL(image, base).href;
 // La misma página en cada idioma (hreflang). x-default = español, el idioma principal.
 const path = stripLocale(Astro.url.pathname);
-const alternates = locales.map((l) => ({ hreflang: localeMeta[l].hreflang, href: new URL(localizePath(path, l), base).href }));
+const canonical = new URL(contentLocales.includes(locale) ? Astro.url.pathname : localizePath(path, defaultLocale), base).href;
+const alternates = contentLocales.map((l) => ({ hreflang: localeMeta[l].hreflang, href: new URL(localizePath(path, l), base).href }));
 const xDefault = new URL(localizePath(path, defaultLocale), base).href;
 // Textos que necesitan los scripts del navegador.
 const clientI18n = { locale, dateLocale: meta.dateLocale, theApp: t.thanks.theApp, ...t.client };

@@ -1,0 +1,32 @@
+---
+// Una página por documento del SDK (README → /docs/, guias/04-x.md → /docs/guias/x/…). Ver lib/docs-paths.ts.
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import { render } from 'astro:content';
+import { docsIndex, docFor, type DocPage } from '../../../lib/docs';
+import { docOrder, slugParam } from '../../../lib/docs-paths';
+import { langParams, useI18n, localizeHtml, type Locale } from '../../../i18n';
+
+export async function getStaticPaths() {
+  const { pages } = await docsIndex();
+  return langParams().flatMap(({ params }) => pages.map((page) => ({ params: { ...params, slug: slugParam(page.url) }, props: { page } })));
+}
+
+const { page } = Astro.props as { page: DocPage };
+const { t, locale } = useI18n(Astro);
+const doc = docFor(page, locale);
+const { headings } = await render(doc);
+const html = localizeHtml(doc.rendered?.html ?? '', locale);
+const n = docOrder(doc.data.path);
+const eyebrow = page.section === 'guias' && n < 1000 ? t.docs.guide(n) : page.section === 'intro' ? t.docs.title : t.docs.sections[page.section];
+---
+<DocsLayout
+  title={doc.data.title}
+  description={doc.data.description}
+  eyebrow={eyebrow}
+  url={page.url}
+  headings={headings}
+  contentLang={doc.data.locale}
+  contentLocales={Object.keys(page.byLocale) as Locale[]}
+>
+  <Fragment set:html={html} />
+</DocsLayout>

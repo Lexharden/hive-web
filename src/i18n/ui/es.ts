@@ -445,6 +445,39 @@ export const es = {
       },
     ],
   },
+  docs: {
+    nav: 'Docs',
+    title: 'Documentación',
+    sdk: 'SDK de HiveShock',
+    description: 'Integra HiveShock en tu juego, port o mod: protocolo, perfiles, guías paso a paso y receptores listos para C++, C# y Lua.',
+    menu: 'Menú de la documentación',
+    sections: { intro: 'Empezar', guias: 'Guías', reference: 'Referencia', files: 'Descargas' } as Record<string, string>,
+    guide: (n: number) => `Guía ${n}`,
+    introItem: 'Introducción',
+    onThisPage: 'En esta página',
+    prev: 'Anterior',
+    next: 'Siguiente',
+    /** Aviso en las páginas sin traducir. Vacío en español. */
+    onlySpanish: '',
+    help: '¿Te atoraste? Pregunta en Discord',
+    filesTitle: 'Archivos del SDK',
+    filesLead:
+      'Todo lo que necesitas para integrar HiveShock, listo para descargar: receptores para copiar en tu proyecto, la herramienta de pruebas, los esquemas de los perfiles y la guía para tu IA.',
+    filesLicense: 'Todo el SDK es MIT: úsalo, cópialo y cámbialo en tus proyectos, también comerciales.',
+    download: 'Descargar',
+    root: 'SDK',
+    folders: {
+      examples: 'Receptores y ejemplos',
+      tools: 'Herramientas',
+      schemas: 'Esquemas JSON de los perfiles',
+    } as Record<string, string>,
+    ctaTitle: '¿Tienes un juego? Haz que tu live lo controle',
+    ctaText: 'Con el SDK de HiveShock, cualquier port, mod o juego propio recibe los regalos y el chat de tu directo. Hay guías para todos los niveles, también si no sabes programar.',
+    ctaBtn: 'Leer la documentación',
+    devs: 'Desarrolladores',
+    protocol: 'Protocolo',
+    llms: 'llms.txt para tu IA',
+  },
   notFound: {
     title: 'Página no encontrada',
     h1: 'Gracias por visitar, pero tu página está en otro castillo',
@@ -454,6 +487,7 @@ export const es = {
   },
   /** Textos que usan los scripts del navegador (se pasan como JSON en el layout). */
   client: {
+    copyCode: 'Copiar',
     copied: 'Copiada',
     selectCopy: 'Selecciónala y cópiala',
     shock: ['¡Shock!', 'Tu chat acaba de mandarte un rayo.'] as Toast,

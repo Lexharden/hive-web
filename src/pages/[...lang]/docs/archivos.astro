@@ -1,0 +1,65 @@
+---
+// Descargas del SDK, agrupadas por carpeta. Los enlaces de las guías a una carpeta (schemas, examples) llegan aquí.
+import DocsLayout from '../../../layouts/DocsLayout.astro';
+import Icon from '../../../components/Icon.astro';
+import { docsIndex } from '../../../lib/docs';
+import { FILES_PAGE, folderId } from '../../../lib/docs-paths';
+import { formatSize } from '../../../lib/assets';
+import { langParams, useI18n } from '../../../i18n';
+
+export const getStaticPaths = langParams;
+
+const { t, locale } = useI18n(Astro);
+const d = t.docs;
+const { files } = await docsIndex();
+// Un bloque por carpeta principal (examples, tools…); los archivos de la raíz van al final.
+const groups = new Map<string, typeof files>();
+for (const f of files) {
+  const top = f.data.path.includes('/') ? f.data.path.split('/')[0] : '';
+  groups.set(top, [...(groups.get(top) ?? []), f]);
+}
+const ordered = [...groups].sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)));
+const label = (folder: string) => (folder ? d.folders[folder] ?? folder : d.root);
+/** Ruta dentro de la carpeta principal y, en el primer archivo de cada subcarpeta, su ancla (examples/cpp → #examples-cpp). */
+const rows = (top: string, list: typeof files) => {
+  const seen = new Set<string>();
+  return list.map((f) => {
+    const rel = top ? f.data.path.slice(top.length + 1) : f.data.path;
+    const sub = rel.includes('/') ? `${top}/${rel.slice(0, rel.lastIndexOf('/'))}` : '';
+    const id = sub && !seen.has(sub) ? (seen.add(sub), folderId(sub)) : undefined;
+    return { f, rel, id };
+  });
+};
+const kb = (n: number) => (n < 1024 * 100 ? `${(n / 1024).toFixed(1).replace('.', locale === 'en' ? '.' : ',')} KB` : formatSize(n, locale));
+---
+<DocsLayout title={d.filesTitle} description={d.filesLead} url={FILES_PAGE} eyebrow={d.sections.files}>
+  <p class="lead">{d.filesLead}</p>
+  {ordered.map(([folder, list]) => (
+    <section class="folder" id={folderId(folder)}>
+      <h2>{label(folder)} {folder && <code>{folder}/</code>}</h2>
+      <ul class="files">
+        {rows(folder, list).map(({ f, rel, id }) => (
+          <li id={id}>
+            <a href={f.data.url} download><Icon name="download" /> <span>{rel}</span></a>
+            <span class="muted small">{kb(f.data.size)}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <p class="muted small">{d.filesLicense}</p>
+</DocsLayout>
+
+<style>
+  .lead { color: #d8e2f1; }
+  .folder { display: grid; gap: 12px; scroll-margin-top: 92px; }
+  .folder h2 { font-size: var(--step-1); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .folder h2 code { font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--mist); }
+  .files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .files li { scroll-margin-top: 92px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  }
+  .files a { display: inline-flex; gap: 8px; align-items: center; font-family: ui-monospace, monospace; font-size: 0.9rem; text-decoration: none; overflow-wrap: anywhere; }
+  .files a :global(svg) { width: 18px; height: 18px; flex: none; }
+</style>

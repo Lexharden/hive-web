@@ -23,6 +23,14 @@ const year = new Date().getFullYear();
       <p class="col-title">{t.common.games}</p>
       {games.map((g) => <a href={url(`/juegos/#${g.id}`)}>{g.title}</a>)}
     </nav>
+    <nav aria-label={t.docs.devs}>
+      <p class="col-title">{t.docs.devs}</p>
+      <a href={url('/docs/')}>{t.docs.title}</a>
+      <a href={url('/docs/guias/elige-tu-camino/')}>{t.docs.sections.guias}</a>
+      <a href={url('/docs/protocolo/')}>{t.docs.protocol}</a>
+      <a href={url('/docs/archivos/')}>{t.docs.filesTitle}</a>
+      <a href="/llms.txt">{t.docs.llms}</a>
+    </nav>
     <nav aria-label={t.footer.community}>
       <p class="col-title">{t.footer.community}</p>
       <a href={site.links.discord} target="_blank" rel="noopener">Discord</a>
@@ -40,7 +48,7 @@ const year = new Date().getFullYear();
 
 <style>
   .site-footer { background: var(--ink); border-top: 1px solid var(--line); padding-block: 56px 32px; }
-  .grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 32px; }
+  .grid { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 32px; }
   .about { display: grid; gap: 14px; align-content: start; max-width: 22rem; justify-items: start; }
   .name { font-family: var(--font-display); font-size: 1.6rem; }
   nav { display: grid; gap: 8px; align-content: start; }
@@ -57,5 +65,5 @@ const year = new Date().getFullYear();
   .legal-links a { color: var(--mist); }
   .legal-links a:hover, .linklike:hover { color: var(--honey); }
   .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--mist); text-decoration: underline; cursor: pointer; }
-  @media (max-width: 820px) { .grid { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
+  @media (max-width: 960px) { .grid { grid-template-columns: 1fr 1fr; } .about { grid-column: 1 / -1; } }
 </style>

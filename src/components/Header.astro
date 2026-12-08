@@ -12,6 +12,7 @@ const nav = [
   { href: '/hivebuzz/', label: 'HiveBuzz' },
   { href: '/juegos/', label: t.common.games },
   { href: '/descargas/', label: t.common.downloads },
+  { href: '/docs/', label: t.docs.nav },
 ];
 const isActive = (href: string) => path === href.replace(/\/$/, '') || path.startsWith(href.replace(/\/$/, '') + '/');
 const langs = locales.map((l) => ({ code: l, ...localeMeta[l], href: localizePath(path === '/' ? '/' : `${path}/`, l) }));
@@ -116,7 +117,7 @@ const langs = locales.map((l) => ({ code: l, ...localeMeta[l], href: localizePat
   .lang-panel a { display: block; color: var(--mist); text-decoration: none; font-weight: 600; padding: 8px 12px; border-radius: 8px; }
   .lang-panel a:hover { color: var(--paper); background: rgb(255 255 255 / 0.06); }
   .lang-panel a[aria-current] { color: var(--honey); }
-  @media (max-width: 820px) {
+  @media (max-width: 940px) {
     .nav, .discord { display: none; }
     .lang { margin-left: auto; }
     .menu { display: block; }

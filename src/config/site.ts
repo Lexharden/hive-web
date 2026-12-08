@@ -110,6 +110,12 @@ export const apps: Record<AppId, AppInfo> = {
   },
 };
 
+/**
+ * De dónde sale la documentación del SDK (/docs/): la carpeta `dir` del repo público de descargas, que cada release de
+ * HiveShock actualiza. Sin red o mientras el repo no la publique, se usa la copia de src/data/sdk/ (npm run sdk).
+ */
+export const sdkSource = { repo: apps.hiveshock.repo, branch: 'main', dir: 'sdk' };
+
 /** Una versión del port que se publica en su propio repo (p. ej. PC y Android), con sus propios releases. */
 export interface GameBuild {
   repo: string; // owner/name: solo se usa para leer los releases, nunca se muestra

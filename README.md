@@ -58,6 +58,30 @@ GITHUB_TOKEN=... npm run snapshot   # actualiza el snapshot de respaldo con los 
 
 Requiere Node 22.23.4 o superior (ver `.nvmrc`).
 
+## Documentación del SDK (`/docs/`)
+
+La documentación para integrar HiveShock en un juego **no se escribe aquí**: sale del SDK, que vive en
+`sdk/` del repo público [`Lexharden/HiveShock`](https://github.com/Lexharden/HiveShock/tree/main/sdk). Cada build lo lee
+(como los releases), así que corregir una guía allí corrige la web en el siguiente build.
+
+| Archivo del SDK | En la web |
+| --- | --- |
+| `README.md` | `/docs/` |
+| `PROTOCOL.md`, `PROFILES.md` | `/docs/protocolo/`, `/docs/perfiles/` (nombres en `rootSlugs`, `src/lib/docs-paths.ts`) |
+| `guias/04-port-decomp.md` | `/docs/guias/port-decomp/`: el número solo ordena el menú |
+| Cualquier otro archivo (`.hpp`, `.cs`, `.py`, esquemas, `llms.txt`…) | descarga en `/sdk/<ruta>` y listado en `/docs/archivos/` |
+| `llms.txt` | además en `/llms.txt` |
+
+- **Añadir una guía:** crea `guias/11-lo-que-sea.md` en el SDK. Sale sola en el menú, con su número.
+- **Enlaces:** escríbelos relativos, como en GitHub (`../PROTOCOL.md#puertos`, `../examples/cpp/hiveshock.hpp`). La
+  web los convierte en páginas, descargas o enlaces al repo. `npm test` prueba esas reglas.
+- **Traducir una página:** añade al SDK `guias/04-port-decomp.en.md` (o `.pt.md`). Mientras no exista, `/en/docs/…`
+  muestra el original con un aviso y su canonical apunta a la versión en español. Al traducir todo un idioma, quítalo
+  de `untranslatedDocs` en `astro.config.mjs` para que entre al sitemap.
+- **Ver cambios sin publicarlos:** `SDK_DIR=/ruta/a/HiveShock/sdk npm run dev`.
+- **Copia de respaldo:** `src/data/sdk/` se usa sin red. Actualízala con `npm run sdk` (o `npm run sdk -- /ruta/al/sdk`).
+  En CI, si GitHub falla, el build falla en vez de publicar la copia.
+
 ## Idiomas
 
 El sitio está en **español** (idioma principal, sin prefijo: `/juegos/`), **inglés** (`/en/juegos/`) y **portugués de
@@ -94,6 +118,7 @@ Brasil** (`/pt/juegos/`). Las rutas son las mismas en todos los idiomas para que
 | Quitar o renombrar a un donador | `src/data/donors.json` (lo demás lo llena el bot) |
 | PayPal, Ko-fi, cuentas SPEI, metas y niveles | `src/data/support.json` |
 | Número de efectos por juego | Se lee solo de los perfiles de HiveShock; `effects` en `site.ts` es el respaldo |
+| Documentación para integrar juegos | El SDK del repo público `Lexharden/HiveShock` (ver «Documentación del SDK») |
 | Aviso legal | `src/i18n/ui/es.ts` → `legal.sections` (y en `en.ts`/`pt.ts`); cambia `site.legalUpdated` al editarlo |
 | Ocultar las descargas de los ports | `site.showPortDownloads = false` |
 | **Google Analytics 4** | Variable de repo `PUBLIC_GA_ID` (`G-XXXXXXXXXX`, Settings → Variables). Sin ella no se carga nada. Lógica en `src/scripts/analytics.ts` y `src/lib/analytics.ts`; banner en `ConsentBanner.astro` |

@@ -12,7 +12,7 @@ import { langParams, useI18n, localizeHtml } from '../../../i18n';
 
 export const getStaticPaths = langParams;
 
-const { t, locale } = useI18n(Astro);
+const { t, locale, url } = useI18n(Astro);
 const p = t.hiveshock;
 const app = apps.hiveshock;
 const data = await getReleases(app.repo);
@@ -93,6 +93,17 @@ const support = ([
   </section>
 
   <section class="section">
+    <div class="wrap sdk-cta">
+      <span class="sdk-ic" aria-hidden="true"><Icon name="code" /></span>
+      <div class="sdk-copy">
+        <h2>{t.docs.ctaTitle}</h2>
+        <p class="muted">{t.docs.ctaText}</p>
+      </div>
+      <a class="btn btn--honey" href={url('/docs/')}>{t.docs.ctaBtn}</a>
+    </div>
+  </section>
+
+  <section class="section section--band">
     <div class="wrap closing">
       <h2>{p.closingTitle}</h2>
       <p class="lead">{p.closingText}</p>
@@ -102,6 +113,19 @@ const support = ([
 </Base>
 
 <style>
+  .sdk-cta {
+    display: grid; grid-template-columns: auto 1fr auto; gap: clamp(18px, 3vw, 32px); align-items: center;
+    padding: clamp(22px, 4vw, 36px); border: var(--stroke); border-radius: var(--r-lg); background: var(--navy); box-shadow: var(--lift-lg);
+  }
+  .sdk-ic {
+    width: 64px; height: 72px; display: grid; place-items: center; background: var(--honey); color: var(--ink);
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+  .sdk-ic :global(svg) { width: 30px; height: 30px; }
+  .sdk-copy { display: grid; gap: 8px; }
+  .sdk-copy h2 { font-size: var(--step-2); }
+  @media (max-width: 760px) { .sdk-cta { grid-template-columns: 1fr; justify-items: start; } }
+
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); }
   .support { width: 100%; border-collapse: collapse; min-width: 560px; }
   .support th, .support td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); }
