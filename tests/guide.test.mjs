@@ -11,18 +11,25 @@ assert.deepEqual(guideEntryPath('en/instalar.md'), { locale: 'en', slug: 'instal
 assert.equal(guideUrl(''), '/guia/');
 assert.equal(guideUrl('primer-directo'), '/guia/primer-directo/');
 
-// Cada página en español tiene sección válida, orden único dentro de su sección y capturas que existen
-const dir = new URL('../src/content/guia/es/', import.meta.url);
-const seen = new Set();
-for (const file of readdirSync(dir)) {
-  const src = readFileSync(new URL(file, dir), 'utf8');
-  const section = src.match(/^section:\s*(\S+)/m)?.[1];
-  const order = src.match(/^order:\s*(\d+)/m)?.[1];
-  assert.ok(GUIDE_SECTIONS.includes(section), `${file}: sección «${section}» desconocida`);
-  assert.ok(!seen.has(`${section}/${order}`), `${file}: orden ${order} repetido en ${section}`);
-  seen.add(`${section}/${order}`);
-  for (const [, img] of src.matchAll(/!\[[^\]]*\]\(([^ )]+)/g)) {
-    assert.doesNotThrow(() => readFileSync(new URL(img, new URL(file, dir))), `${file}: falta la captura ${img}`);
+// Cada idioma tiene las mismas páginas que el español, con sección válida, orden único y capturas que existen
+const base = new URL('../src/content/guia/', import.meta.url);
+const pagesOf = (lang) => readdirSync(new URL(`${lang}/`, base)).sort();
+const esPages = pagesOf('es');
+for (const lang of readdirSync(base)) {
+  const dir = new URL(`${lang}/`, base);
+  assert.deepEqual(pagesOf(lang), esPages, `guia/${lang}: no tiene las mismas páginas que guia/es`);
+  const seen = new Set();
+  for (const file of pagesOf(lang)) {
+    const src = readFileSync(new URL(file, dir), 'utf8');
+    const section = src.match(/^section:\s*(\S+)/m)?.[1];
+    const order = src.match(/^order:\s*(\d+)/m)?.[1];
+    assert.ok(GUIDE_SECTIONS.includes(section), `${lang}/${file}: sección «${section}» desconocida`);
+    assert.ok(!seen.has(`${section}/${order}`), `${lang}/${file}: orden ${order} repetido en ${section}`);
+    seen.add(`${section}/${order}`);
+    for (const [, img] of src.matchAll(/!\[[^\]]*\]\(([^ )]+)/g)) {
+      assert.ok(lang === 'es' || img.includes(`/guia/${lang}/`), `${lang}/${file}: usa una captura de otro idioma (${img})`);
+      assert.doesNotThrow(() => readFileSync(new URL(img, new URL(file, dir))), `${lang}/${file}: falta la captura ${img}`);
+    }
   }
 }
 

@@ -110,8 +110,10 @@ order: 3                        # posición dentro de su sección
   primera línea de una cita. **Pasos numerados grandes:** una lista ordenada dentro de `<div class="steps">` (con
   líneas en blanco alrededor). **Teclas:** `<kbd>Ctrl</kbd>+<kbd>S</kbd>`. Todo esto lo hace
   `src/lib/markdown-extras.mjs`, que vale también para el SDK.
-- **Traducir:** copia la página a `src/content/guia/en/` (o `pt/`) con el mismo nombre. Mientras no exista, se muestra
-  la de español con un aviso; al traducir todo un idioma, quítalo de `untranslated.guia` en `astro.config.mjs`.
+- **Idiomas:** la guía está en `es/`, `en/` y `pt/`, con las capturas de cada idioma en `src/assets/guia/<idioma>/`.
+  Una página nueva se añade en los tres con el mismo nombre de archivo (`npm test` lo exige). Los enlaces a anclas
+  (`#…`) cambian con el idioma del título. Si algún día falta un idioma, pon su código en `untranslated.guia`
+  (`astro.config.mjs`): se mostrará el español con un aviso y no irá al sitemap.
 - `npm test` comprueba secciones, órdenes repetidos y que existan las capturas.
 
 ### Capturas de la app
@@ -123,6 +125,7 @@ junto a este repo, o indícalo con `HIVESHOCK_DIR`).
 ```bash
 tools/capturas-app/capturar.sh             # español, tema oscuro → src/assets/guia/es/
 tools/capturas-app/capturar.sh en          # inglés → src/assets/guia/en/
+tools/capturas-app/capturar.sh pt-BR       # portugués → src/assets/guia/pt/
 HIVESHOCK_DIR=/ruta/a/HiveShock-Avalonia tools/capturas-app/capturar.sh
 ```
 

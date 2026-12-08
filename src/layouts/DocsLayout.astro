@@ -32,7 +32,11 @@ const labels = isGuide ? g.sections : d.sections;
 const docTitle = isGuide ? g.title : d.title;
 const menu = isGuide ? g.menu : d.menu;
 const notice = isGuide ? g.onlySpanish : d.onlySpanish;
-const cross = isGuide ? { href: '/docs/', text: g.toSdk, icon: 'code' } : { href: '/guia/', text: d.toGuide, icon: 'book' };
+const sw = d.switcher;
+const switcher = [
+  { kind: 'guide', href: '/guia/', icon: 'book', label: sw.guide, hint: sw.guideHint },
+  { kind: 'sdk', href: '/docs/', icon: 'code', label: sw.sdk, hint: sw.sdkHint },
+] as const;
 const { prev, next } = neighbours(nav, current);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const untranslated = contentLang !== undefined && contentLang !== locale;
@@ -40,6 +44,15 @@ const sectionLabel = (s: string) => labels[s] ?? s.charAt(0).toUpperCase() + s.s
 ---
 <Base title={`${title} · ${docTitle}`} description={description || (isGuide ? g.description : d.description)} contentLocales={contentLocales}>
   <div class="wrap docs">
+    <div class="sidebar">
+    <nav class="switch" aria-label={sw.label}>
+      {switcher.map((s) => (
+        <a href={url(s.href)} aria-current={s.kind === kind ? 'true' : undefined}>
+          <Icon name={s.icon} />
+          <span><strong>{s.label}</strong><small>{s.hint}</small></span>
+        </a>
+      ))}
+    </nav>
     <details class="side">
       <summary><Icon name="menu" /> {menu}</summary>
       <nav aria-label={menu}>
@@ -58,9 +71,9 @@ const sectionLabel = (s: string) => labels[s] ?? s.charAt(0).toUpperCase() + s.s
             </ul>
           </div>
         ))}
-        <a class="cross" href={url(cross.href)}><Icon name={cross.icon} /> <span>{cross.text}</span></a>
       </nav>
     </details>
+    </div>
 
     <article class="main">
       <header class="head">
@@ -109,7 +122,20 @@ const sectionLabel = (s: string) => labels[s] ?? s.charAt(0).toUpperCase() + s.s
   }
 
   /* Menú lateral: fijo en escritorio, plegable en móvil. */
-  .side { position: sticky; top: 92px; max-height: calc(100dvh - 110px); overflow: auto; font-size: var(--step--1); }
+  .sidebar { position: sticky; top: 92px; max-height: calc(100dvh - 110px); display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  .side { overflow: auto; font-size: var(--step--1); min-height: 0; }
+  /* Selector Guía / SDK: deja claro en cuál de las dos documentaciones estás y por qué cambia el menú. */
+  .switch { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: var(--r); background: rgb(6 20 43 / 0.45); }
+  .switch a {
+    display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: calc(var(--r) - 4px);
+    color: var(--mist); text-decoration: none; line-height: 1.2; min-width: 0;
+  }
+  .switch a:hover { color: var(--paper); background: rgb(255 255 255 / 0.05); }
+  .switch a[aria-current] { background: rgb(252 202 47 / 0.14); color: var(--honey); }
+  .switch :global(svg) { width: 18px; height: 18px; flex: none; }
+  .switch span { display: grid; gap: 2px; min-width: 0; }
+  .switch strong { font-size: var(--step--1); }
+  .switch small { font-size: 0.72rem; opacity: 0.85; color: var(--mist); }
   .side summary {
     display: none; list-style: none; cursor: pointer; align-items: center; gap: 8px;
     padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--r); font-weight: 700;
@@ -129,12 +155,6 @@ const sectionLabel = (s: string) => labels[s] ?? s.charAt(0).toUpperCase() + s.s
   .group a:hover { color: var(--paper); }
   .group a[aria-current='page'] { color: var(--honey); border-left-color: var(--honey); font-weight: 700; }
   .num { font-variant-numeric: tabular-nums; color: var(--mist); opacity: 0.7; min-width: 1.4em; }
-  .cross {
-    display: flex; gap: 8px; align-items: center; padding: 10px 12px; border: 1px dashed var(--line);
-    border-radius: var(--r-sm); color: var(--mist); text-decoration: none; line-height: 1.35;
-  }
-  .cross:hover { color: var(--honey); border-color: var(--honey); }
-  .cross :global(svg) { width: 18px; height: 18px; flex: none; }
 
   .main { display: grid; gap: 28px; min-width: 0; max-width: 48rem; }
   .head { display: grid; gap: 12px; }
@@ -166,19 +186,22 @@ const sectionLabel = (s: string) => labels[s] ?? s.charAt(0).toUpperCase() + s.s
   }
   @media (max-width: 960px) {
     .docs { grid-template-columns: 1fr; }
-    .side { position: static; max-height: none; }
+    .sidebar { position: static; max-height: none; gap: 12px; }
+    .switch { grid-template-columns: 1fr 1fr; }
     .side summary { display: flex; }
     .side[open] summary { margin-bottom: 18px; }
   }
 
   /* Contenido renderizado del Markdown del SDK. */
-  .prose { display: grid; gap: 18px; min-width: 0; }
+  /* minmax(0, 1fr): sin esto, el bloque de código más largo ensancha toda la columna (y la página en móvil). */
+  .prose { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
   .prose :global(h2) { font-size: var(--step-2); margin-top: 22px; scroll-margin-top: 92px; }
   .prose :global(h3) { font-family: var(--font-body); font-weight: 800; font-size: var(--step-1); margin-top: 10px; scroll-margin-top: 92px; }
   .prose :global(h4) { font-weight: 800; color: var(--honey); margin: 6px 0 0; scroll-margin-top: 92px; }
   .prose :global(p), .prose :global(li) { color: #d8e2f1; }
   .prose :global(strong) { color: var(--paper); }
-  .prose :global(ul), .prose :global(ol) { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+  .prose :global(ul), .prose :global(ol) { margin: 0; padding-left: 1.3em; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .prose :global(li), .prose :global(figure), .prose :global(.callout) { min-width: 0; }
   .prose :global(li::marker) { color: var(--honey); }
   .prose :global(a) { overflow-wrap: anywhere; }
   .prose :global(:not(pre) > code) {

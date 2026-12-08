@@ -57,7 +57,7 @@ La primera vez que abres HiveShock aparece un recorrido de 20 pasos que resalta 
 
 ## Guardar y deshacer
 
-- Casi todo se guarda solo. Donde hay casilla **Guardado automático**, desmárcala si prefieres guardar a mano con **Guardar** o <kbd>Ctrl</kbd>+<kbd>S</kbd> (guarda todo lo pendiente).
+- Casi todo se guarda solo. Donde hay casilla **Auto**, desmárcala si prefieres guardar a mano con **Guardar** o <kbd>Ctrl</kbd>+<kbd>S</kbd> (guarda todo lo pendiente).
 - Al borrar algo de una lista aparece **Deshacer** unos segundos abajo (también <kbd>Ctrl</kbd>+<kbd>Z</kbd>).
 
 Todos los atajos están en [Atajos de teclado](/guia/atajos/).

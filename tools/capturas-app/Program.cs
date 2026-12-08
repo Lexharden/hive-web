@@ -31,7 +31,9 @@ window.Show();
 vm.Attach();
 vm.SelectedThemeId = theme;
 vm.ActivityPanelOpen = false;
-vm.Studio.Channel = "tu_usuario";
+// Datos de ejemplo en el idioma de las capturas.
+string L(string es, string en, string pt) => lang.StartsWith("en") ? en : lang.StartsWith("pt") ? pt : es;
+vm.Studio.Channel = L("tu_usuario", "your_username", "seu_usuario");
 Pump(800);
 
 string Fx(params string[] ids) =>
@@ -62,9 +64,9 @@ Tab(1); if (vm.Catalog.Rows.Count > 0) vm.Catalog.Selected = vm.Catalog.Rows[0];
 Tab(2);
 vm.Events.ChatEnabled = true;
 vm.Events.AddCommandCommand.Execute(null);
-vm.Events.SelectedCommand!.Word = "curar"; vm.Events.SelectedCommand.Effect = Fx("heal");
+vm.Events.SelectedCommand!.Word = L("curar", "heal", "curar"); vm.Events.SelectedCommand.Effect = Fx("heal");
 vm.Events.AddCommandCommand.Execute(null);
-vm.Events.SelectedCommand!.Word = "saltar"; vm.Events.SelectedCommand.Effect = Fx("impulse");
+vm.Events.SelectedCommand!.Word = L("saltar", "jump", "pular"); vm.Events.SelectedCommand.Effect = Fx("impulse");
 Shot("tiktok-chat");
 
 // Eventos
@@ -73,7 +75,7 @@ Tab(3); vm.Events.LikesEveryText = "500"; Shot("tiktok-eventos");
 // Metas
 Tab(4);
 vm.Goals.AddCommand.Execute(null);
-vm.Goals.Selected!.Label = "Rosas para +1 vida"; vm.Goals.Selected.NeedText = "10"; vm.Goals.Selected.GiftsText = "Rose"; vm.Goals.Selected.Effect = Fx("heal"); vm.Goals.Selected.ProgressText = "0/10";
+vm.Goals.Selected!.Label = L("Rosas para +1 vida", "Roses for +1 life", "Rosas para +1 vida"); vm.Goals.Selected.NeedText = "10"; vm.Goals.Selected.GiftsText = "Rose"; vm.Goals.Selected.Effect = Fx("heal"); vm.Goals.Selected.ProgressText = "0/10";
 Shot("tiktok-metas");
 Tab(5); Shot("tiktok-avanzado");
 
@@ -82,19 +84,19 @@ vm.GoTwitch();
 Tab(0);
 vm.Events.TwitchChatEnabled = true;
 vm.Events.AddTwitchCommandCommand.Execute(null);
-vm.Events.SelectedTwitchCommand!.Word = "saltar"; vm.Events.SelectedTwitchCommand.Effect = Fx("impulse");
+vm.Events.SelectedTwitchCommand!.Word = L("saltar", "jump", "pular"); vm.Events.SelectedTwitchCommand.Effect = Fx("impulse");
 Shot("twitch-chat");
 Tab(1);
 vm.Events.AddBitsRuleCommand.Execute(null); vm.Events.SelectedBitsRule!.MinText = "100"; vm.Events.SelectedBitsRule.Effect = Fx("heal");
 vm.Events.AddBitsRuleCommand.Execute(null); vm.Events.SelectedBitsRule!.MinText = "500"; vm.Events.SelectedBitsRule.Effect = Fx("freeze", "damage");
 Shot("twitch-bits");
-Tab(2); vm.Events.AddRewardCommand.Execute(null); vm.Events.SelectedReward!.Title = "Soltar un enemigo"; Shot("twitch-recompensas");
+Tab(2); vm.Events.AddRewardCommand.Execute(null); vm.Events.SelectedReward!.Title = L("Soltar un enemigo", "Drop an enemy", "Soltar um inimigo"); Shot("twitch-recompensas");
 Tab(3); Shot("twitch-seguidores");
 
 // ---------- Herramientas
 vm.GoModeration(); Shot("moderacion");
 vm.GoKeyMacros(); vm.KeyMacros.AddMacroCommand.Execute(null);
-vm.KeyMacros.SelectedMacro!.Label = "Saltar"; vm.KeyMacros.SelectedMacro.Id = "saltar";
+vm.KeyMacros.SelectedMacro!.Label = L("Saltar", "Jump", "Pular"); vm.KeyMacros.SelectedMacro.Id = L("saltar", "jump", "pular");
 Shot("teclas");
 vm.GoHelp(); Shot("ayuda");
 vm.GoUpdates(); Shot("actualizaciones");

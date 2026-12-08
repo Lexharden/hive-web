@@ -477,7 +477,8 @@ export const es = {
     devs: 'Desarrolladores',
     protocol: 'Protocolo',
     llms: 'llms.txt para tu IA',
-    toGuide: '¿Solo quieres usar la app? Lee la guía',
+    /** Selector entre las dos documentaciones, arriba del menú lateral. */
+    switcher: { label: 'Documentación', guide: 'Guía de uso', guideHint: 'Usar la app', sdk: 'SDK', sdkHint: 'Integrar un juego' },
   },
   guide: {
     nav: 'Guía',
@@ -487,7 +488,6 @@ export const es = {
     sections: { empezar: 'Empezar', configurar: 'Configurar', directo: 'En directo', mas: 'Más' } as Record<string, string>,
     /** Aviso en las páginas sin traducir. Vacío en español. */
     onlySpanish: '',
-    toSdk: '¿Programas? Haz tu juego compatible',
     ctaTitle: '¿Primera vez con HiveShock?',
     ctaText: 'La guía te lleva del primer arranque a tu primer directo con efectos, con capturas de cada pantalla.',
     ctaBtn: 'Leer la guía',
