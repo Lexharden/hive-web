@@ -6,7 +6,7 @@ section: directo
 order: 5
 ---
 
-O HiveShock é grátis. Em troca, pede que suas lives mostrem quem o fez: **«HiveShock by Yafel»**. Basta **uma** destas opções.
+O HiveShock é grátis e feito por uma só pessoa. Mostrar **«HiveShock by Yafel»** nas suas lives ajuda mais gente a conhecê-lo. Basta **uma** destas opções, e **se você usa os overlays, já está pronto**.
 
 ## Opção 1: o selo na sua cena
 
@@ -22,7 +22,9 @@ O HiveShock é grátis. Em troca, pede que suas lives mostrem quem o fez: **«Hi
 
 ## Opção 2: a marca dos overlays
 
-Se a sua versão do HiveShock já mostra a marca nos [overlays](/guia/overlays/), deixe-a visível e não precisa fazer mais nada.
+Desde a versão 3.10.0, os [overlays](/guia/overlays/) já trazem a marca: deixe-a visível e não precisa fazer mais nada. Você pode escolher o canto, o tamanho e o tom em **Overlays para OBS → Geral**.
+
+Se a sua cena não tem nenhum overlay, copie no mesmo lugar o endereço **Marca** e adicione no OBS como **Navegador**.
 
 ## Opção 3: um texto
 

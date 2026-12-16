@@ -6,7 +6,7 @@ section: directo
 order: 5
 ---
 
-HiveShock is free. In return, it asks that your streams show who made it: **“HiveShock by Yafel”**. **One** of these options is enough.
+HiveShock is free and made by one person. Showing **“HiveShock by Yafel”** on your streams helps more people discover it. **One** of these options is enough, and **if you use the overlays, you already have it**.
 
 ## Option 1: the badge in your scene
 
@@ -22,7 +22,9 @@ HiveShock is free. In return, it asks that your streams show who made it: **“H
 
 ## Option 2: the mark in the overlays
 
-If your version of HiveShock already shows its mark in the [overlays](/guia/overlays/), leave it visible and there's nothing else to do.
+Since version 3.10.0, the [overlays](/guia/overlays/) already include the mark: leave it visible and there's nothing else to do. You can choose the corner, size and tone in **OBS overlays → General**.
+
+If your scene has no overlay, copy the **Mark** address from the same place and add it in OBS as a **Browser** source.
 
 ## Option 3: a text
 
