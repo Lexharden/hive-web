@@ -171,6 +171,7 @@ Brasil** (`/pt/juegos/`). Las rutas son las mismas en todos los idiomas para que
 | Documentación para integrar juegos | El SDK del repo público `Lexharden/HiveShock` (ver «Documentación del SDK») |
 | Guía de uso de la app | `src/content/guia/` y sus capturas con `tools/capturas-app/` (ver «Guía de uso») |
 | Aviso legal | `src/i18n/ui/es.ts` → `legal.sections` (y en `en.ts`/`pt.ts`); cambia `site.legalUpdated` al editarlo |
+| Licencia y crédito en directos | Las condiciones, en `legal.sections` (`licencia` y `credito`); los pasos, en `src/content/guia/*/credito.md`; los sellos, en `public/brand/hiveshock-credito-*.png` |
 | Ocultar las descargas de los ports | `site.showPortDownloads = false` |
 | **Google Analytics 4** | Variable de repo `PUBLIC_GA_ID` (`G-XXXXXXXXXX`, Settings → Variables). Sin ella no se carga nada. Lógica en `src/scripts/analytics.ts` y `src/lib/analytics.ts`; banner en `ConsentBanner.astro` |
 

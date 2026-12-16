@@ -35,7 +35,7 @@ If “The game received the test” doesn't appear, see [Troubleshooting](/guia/
 2. **Choose the game in Home.** The active game's card is gold. See [Games and profiles](/guia/juegos-y-perfiles/).
 3. **Sign in.** In **TikTok**, type your username *without @* and click **Save**. In **Twitch**, click **Sign in with Twitch** and authorize in the browser. See [TikTok](/guia/tiktok/#your-account) and [Twitch](/guia/twitch/#sign-in-with-twitch).
 4. **Assign effects.** The defaults already work; change whatever you want in [Gifts](/guia/regalos/), [Chat](/guia/tiktok/#chat-commands), [Events](/guia/tiktok/#events), [Goals](/guia/metas/) or [Twitch](/guia/twitch/).
-5. **Start the stream and click Connect** (bottom left, always visible) with the **Live** mode.
+5. **Start the stream and click Connect** (bottom left, always visible) with the **Live** mode. Keep [the HiveShock credit](/guia/credito/) visible.
 
 </div>
 

@@ -12,6 +12,9 @@ Tudo é feito em **Início → Overlays para OBS**.
 
 ![Início → Overlays para OBS, seção Geral](../../../assets/guia/pt/overlays-general.webp "Geral: os endereços para o OBS, a porta e a aparência comum a todos os overlays.")
 
+> [!IMPORTANT]
+> Enquanto você usar o HiveShock ao vivo, o crédito dele precisa aparecer. O selo na sua cena basta: veja [Dar crédito na sua live](/guia/credito/).
+
 ## Adicionar um overlay ao OBS
 
 <div class="steps">
