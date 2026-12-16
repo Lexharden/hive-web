@@ -12,6 +12,9 @@ It's all done in **Home → OBS overlays**.
 
 ![Home → OBS overlays, General section](../../../assets/guia/en/overlays-general.webp "General: the OBS addresses, the port and the look shared by all overlays.")
 
+> [!IMPORTANT]
+> While you use HiveShock on stream, its credit has to be visible. The badge in your scene is enough: see [Giving credit on your stream](/guia/credito/).
+
 ## Adding an overlay to OBS
 
 <div class="steps">

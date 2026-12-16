@@ -35,7 +35,7 @@ Si no aparece «El juego recibió la prueba», revisa [Solución de problemas](/
 2. **Elige el juego en Inicio.** La tarjeta del juego activo se ve dorada. Ver [Juegos y perfiles](/guia/juegos-y-perfiles/).
 3. **Entra con tu cuenta.** En **TikTok**, escribe tu usuario *sin @* y pulsa **Guardar**. En **Twitch**, pulsa **Entrar con Twitch** y autoriza en el navegador. Ver [TikTok](/guia/tiktok/#tu-cuenta) y [Twitch](/guia/twitch/#entrar-con-twitch).
 4. **Asigna efectos.** Lo que viene de serie ya funciona; cambia lo que quieras en [Regalos](/guia/regalos/), [Chat](/guia/tiktok/#comandos-de-chat), [Eventos](/guia/tiktok/#eventos), [Metas](/guia/metas/) o en [Twitch](/guia/twitch/).
-5. **Empieza el directo y pulsa Conectar** (abajo a la izquierda, siempre visible) con el modo **En vivo**.
+5. **Empieza el directo y pulsa Conectar** (abajo a la izquierda, siempre visible) con el modo **En vivo**. Deja visible [el crédito de HiveShock](/guia/credito/).
 
 </div>
 

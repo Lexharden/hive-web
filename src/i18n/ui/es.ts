@@ -43,6 +43,7 @@ export const es = {
     disclaimer:
       'HiveShock y HiveBuzz son proyectos independientes, sin relación con TikTok, Twitch ni con ninguna compañía de videojuegos. Las marcas y nombres de juegos pertenecen a sus dueños y se mencionan solo para indicar compatibilidad. No distribuimos juegos, ROMs ni contenido con derechos de autor. El software se ofrece tal cual y se usa bajo responsabilidad de cada usuario.',
     legal: 'Aviso legal',
+    license: 'Licencia y crédito',
     privacy: 'Privacidad',
     analyticsPrefs: 'Preferencias de analítica',
   },
@@ -179,7 +180,11 @@ export const es = {
     faq: [
       {
         q: '¿Cuánto cuestan?',
-        a: '<p>Nada. HiveShock y HiveBuzz son gratis, sin suscripción, sin límite de efectos y sin marcas de agua. Las donaciones son voluntarias y no desbloquean funciones. <a href="/apoyar/">Cómo apoyar</a>.</p>',
+        a: '<p>Nada. HiveShock y HiveBuzz son gratis, sin suscripción, sin anuncios y sin límite de efectos. HiveShock solo pide que se vea su crédito en tus directos. Las donaciones son voluntarias y no desbloquean funciones. <a href="/apoyar/">Cómo apoyar</a>.</p>',
+      },
+      {
+        q: '¿Tengo que mostrar el logo de HiveShock en mi directo?',
+        a: '<p>Sí, el crédito «HiveShock by Yafel» tiene que verse mientras lo usas. Vale el sello en tu escena o, si no puedes poner imágenes, un texto en el título, la descripción o un comentario fijado. Se aplica a las versiones posteriores a la 3.9.1. HiveBuzz no lo pide. <a href="/guia/credito/">Cómo dar crédito</a>.</p>',
       },
       {
         q: '¿Con qué juegos funciona HiveShock?',
@@ -228,7 +233,7 @@ export const es = {
     gamesTitle: 'Juegos con perfil incluido',
     gamesText: 'Cada perfil trae efectos y regalos de ejemplo. La lista crece con juegos de distintas consolas y de PC.',
     platformsTitle: 'En la PC y en el teléfono',
-    platformsText: 'El mapeo de regalos es el mismo en todas partes. Android funciona como compañero: sin overlays, por diseño.',
+    platformsText: 'El mapeo de regalos es el mismo en todas partes. En Android, el teléfono también sirve los overlays a OBS por tu red local.',
     tableFeature: 'Función',
     tableDesktop: 'Windows, macOS y Linux',
     windowsOnly: 'Solo Windows',
@@ -386,8 +391,8 @@ export const es = {
   },
   legal: {
     title: 'Aviso legal',
-    description: 'Aviso legal, descargo de responsabilidad y privacidad de HiveShock, HiveBuzz y el sitio Hive.',
-    lead: 'Lo que necesitas saber antes de descargar y usar HiveShock, HiveBuzz y sus integraciones. En resumen: es software gratuito, se ofrece tal cual, lo usas bajo tu responsabilidad y nunca proporcionamos juegos ni ROMs.',
+    description: 'Licencia, crédito, aviso legal, descargo de responsabilidad y privacidad de HiveShock, HiveBuzz y el sitio Hive.',
+    lead: 'Lo que necesitas saber antes de descargar y usar HiveShock, HiveBuzz y sus integraciones. En resumen: es software gratuito con derechos de autor, HiveShock pide que muestres su crédito en tus directos, se ofrece tal cual, lo usas bajo tu responsabilidad y nunca proporcionamos juegos ni ROMs.',
     updated: 'Última revisión:',
     toc: 'En esta página',
     /** Aviso de que la versión en español es la que vale. Vacío en español. */
@@ -397,6 +402,16 @@ export const es = {
         id: 'alcance',
         title: 'Alcance',
         html: `<p>Hive es un proyecto independiente de ${site.owner} que agrupa HiveShock, HiveBuzz y las integraciones de HiveShock con ports y mods de videojuegos. Este aviso aplica a este sitio y a todo el software que se descarga desde él. Al descargar o usar cualquiera de estos programas aceptas lo que se describe aquí. Si no estás de acuerdo, no los descargues ni los uses.</p>`,
+      },
+      {
+        id: 'licencia',
+        title: 'Licencia y autoría',
+        html: `<p>HiveShock es una obra de ${site.owner}. <strong>© 2026 ${site.owner}. Todos los derechos reservados.</strong> Que sea gratis no significa que sea de código abierto ni de dominio público.</p><ul><li><strong>Puedes</strong> usar HiveShock gratis, también en directos con los que ganas dinero, y compartir el enlace a la <a href="/descargas/">página oficial de descargas</a>.</li><li><strong>No puedes</strong> venderlo, modificarlo, volver a publicar sus archivos, quitar los avisos de autoría ni presentarlo como tuyo.</li><li>Los perfiles, reglas y diseños de overlays que tú creas son tuyos.</li></ul><p>Hay partes con su propia licencia, que es la que vale para ellas:</p><ul><li><strong>HiveBuzz</strong> y el <strong><a href="/docs/">SDK de HiveShock</a></strong>: licencia MIT. Puedes usarlos y modificarlos si conservas su aviso de copyright.</li><li><strong>Los ports y mods</strong>: la licencia de cada proyecto.</li><li><strong>Los componentes de terceros</strong> que usan las apps: la licencia de cada uno.</li></ul><p>El nombre y el logo de HiveShock identifican al proyecto. Puedes usarlos para dar crédito o decir que algo es compatible, pero no de forma que parezca un producto oficial.</p>`,
+      },
+      {
+        id: 'credito',
+        title: 'Crédito en tus directos',
+        html: `<p>HiveShock no cuesta dinero. A cambio, pide que se vea quién lo hizo. Mientras lo uses en un directo, muestra el crédito <strong>«HiveShock by ${site.owner}»</strong> de una de estas formas:</p><ul><li>con la marca que traen los overlays, en las versiones que la incluyan;</li><li>con el <a href="/guia/credito/">sello de HiveShock</a> en tu escena;</li><li>si no puedes poner imágenes, con el texto «Efectos con HiveShock by ${site.owner}» en el título, la descripción o un comentario fijado.</li></ul><p>Basta con una. Tiene que poder leerse, y no puedes taparla, recortarla ni cambiar el nombre.</p><p>Dar el crédito no significa que ${site.owner} patrocine o respalde tu canal ni tu contenido.</p><p>Si falta, primero te avisaremos y tendrás 7 días para corregirlo. Si no lo haces, termina tu permiso para usar HiveShock.</p><p>Esta condición se aplica a las versiones de HiveShock posteriores a la 3.9.1. En las anteriores es una petición, no una obligación. No se aplica a HiveBuzz.</p>`,
       },
       {
         id: 'garantia',
@@ -436,7 +451,7 @@ export const es = {
       {
         id: 'privacidad',
         title: 'Privacidad',
-        html: '<p>Este sitio no pide datos personales. Para mostrarte la versión más reciente, tu navegador consulta la API pública de GitHub, el servicio donde se alojan las descargas, que recibe tu dirección IP como en cualquier visita a una web.</p><p><strong>Analítica.</strong> Si aceptas en el aviso que aparece al entrar, usamos Google Analytics 4 (Google LLC) para medir visitas, páginas vistas, descargas y clics en enlaces externos. Google guarda cookies como <code>_ga</code> en tu navegador y recibe datos de uso con identificadores seudónimos; no usamos señales de Google ni personalización de anuncios. Si rechazas, no se guardan cookies de analítica y Google solo recibe señales anónimas sin identificador. Puedes cambiar tu decisión cuando quieras con «Preferencias de analítica» al pie de la página; tu elección se guarda en tu navegador. Para más información consulta la política de privacidad de Google.</p><p>Si donas por Ko-fi, Ko-fi avisa al proyecto de la donación. De ese aviso solo se guarda tu nombre, y solo si marcaste la donación como pública. Tu correo y tu mensaje no se guardan.</p><p>HiveShock y HiveBuzz guardan su configuración en tu equipo y no envían tus datos a servidores del proyecto. Solo se conectan a los servicios que tú configures y al servidor de descargas para buscar actualizaciones. Las credenciales se guardan en el almacén seguro de tu sistema operativo cuando está disponible.</p>',
+        html: '<p>Este sitio no pide datos personales. Para mostrarte la versión más reciente, tu navegador consulta la API pública de GitHub, el servicio donde se alojan las descargas, que recibe tu dirección IP como en cualquier visita a una web.</p><p><strong>Analítica.</strong> Si aceptas en el aviso que aparece al entrar, usamos Google Analytics 4 (Google LLC) para medir visitas, páginas vistas, descargas y clics en enlaces externos. Google guarda cookies como <code>_ga</code> en tu navegador y recibe datos de uso con identificadores seudónimos; no usamos señales de Google ni personalización de anuncios. Si rechazas, no se guardan cookies de analítica y Google solo recibe señales anónimas sin identificador. Puedes cambiar tu decisión cuando quieras con «Preferencias de analítica» al pie de la página; tu elección se guarda en tu navegador. Para más información consulta la política de privacidad de Google.</p><p>Si donas por Ko-fi, Ko-fi avisa al proyecto de la donación. De ese aviso solo se guarda tu nombre, y solo si marcaste la donación como pública. Tu correo y tu mensaje no se guardan.</p><p>HiveShock y HiveBuzz guardan su configuración en tu equipo y no envían tus datos a servidores del proyecto. Solo se conectan a los servicios que tú configures y al servidor de descargas para buscar actualizaciones. HiveBuzz guarda sus credenciales en el almacén seguro de tu sistema operativo cuando está disponible. HiveShock guarda el permiso de tu cuenta de Twitch en el archivo <code>.env</code>, en tu equipo: no lo compartas con nadie.</p>',
       },
       {
         id: 'cambios',
@@ -463,7 +478,7 @@ export const es = {
     filesTitle: 'Archivos del SDK',
     filesLead:
       'Todo lo que necesitas para integrar HiveShock, listo para descargar: receptores para copiar en tu proyecto, la herramienta de pruebas, los esquemas de los perfiles y la guía para tu IA.',
-    filesLicense: 'Todo el SDK es MIT: úsalo, cópialo y cámbialo en tus proyectos, también comerciales.',
+    filesLicense: 'Todo el SDK es MIT: úsalo, cópialo y cámbialo en tus proyectos, también comerciales. Solo conserva el aviso de copyright.',
     download: 'Descargar',
     root: 'SDK',
     folders: {

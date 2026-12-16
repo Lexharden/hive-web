@@ -20,7 +20,7 @@ export const site = {
     instagram: 'https://www.instagram.com/yaafel/',
   },
   /** Fecha de la última revisión del aviso legal. Cámbiala cuando edites /legal/. */
-  legalUpdated: '2026-11-04',
+  legalUpdated: '2026-12-16',
   /** ID de GA4 (variable PUBLIC_GA_ID). Sin un ID válido no se carga analítica ni se muestra el banner. */
   gaId: cleanGaId(import.meta.env?.PUBLIC_GA_ID),
   /** Mostrar descargas de los ports en la web. En false, solo se muestra cómo activarlos. */
