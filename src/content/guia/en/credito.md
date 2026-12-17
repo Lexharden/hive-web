@@ -24,7 +24,9 @@ HiveShock is free and made by one person. Showing **“HiveShock by Yafel”** o
 
 Since version 3.10.0, the [overlays](/guia/overlays/) already include the mark: leave it visible and there's nothing else to do. You can choose the corner, size and tone in **OBS overlays → General**.
 
-If your scene has no overlay, copy the **Mark** address from the same place and add it in OBS as a **Browser** source.
+If your scene has no overlay, use the mark on its own. Since version 3.11.0 it has its own tab, **OBS overlays → Mark**, with its own size, tone and corner: copy the address and add it in OBS as a **Browser** source, or show it in a separate window and capture it.
+
+When you press **Connect**, HiveShock reminds you to keep the mark visible on your stream.
 
 ## Option 3: a text
 

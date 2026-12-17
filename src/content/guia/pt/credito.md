@@ -24,7 +24,9 @@ O HiveShock é grátis e feito por uma só pessoa. Mostrar **«HiveShock by Yafe
 
 Desde a versão 3.10.0, os [overlays](/guia/overlays/) já trazem a marca: deixe-a visível e não precisa fazer mais nada. Você pode escolher o canto, o tamanho e o tom em **Overlays para OBS → Geral**.
 
-Se a sua cena não tem nenhum overlay, copie no mesmo lugar o endereço **Marca** e adicione no OBS como **Navegador**.
+Se a sua cena não tem nenhum overlay, use a marca sozinha. Desde a versão 3.11.0 ela tem sua própria aba, **Overlays para OBS → Marca**, com tamanho, tom e canto próprios: copie o endereço e adicione no OBS como **Navegador**, ou mostre-a em uma janela separada e capture-a.
+
+Ao clicar em **Conectar**, o HiveShock lembra você de deixar a marca visível na sua live.
 
 ## Opção 3: um texto
 

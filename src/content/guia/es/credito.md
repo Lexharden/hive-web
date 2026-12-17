@@ -24,7 +24,9 @@ HiveShock es gratis y lo hace una sola persona. Si en tus directos se ve **«Hiv
 
 Desde la versión 3.10.0, los [overlays](/guia/overlays/) ya llevan la marca: déjala visible y no tienes que hacer nada más. Puedes elegir la esquina, el tamaño y el tono en **Overlays para OBS → General**.
 
-Si tu escena no tiene ningún overlay, copia ahí mismo la dirección **Marca** y añádela en OBS como **Navegador**.
+Si tu escena no tiene ningún overlay, usa la marca sola. Desde la versión 3.11.0 tiene su propia pestaña, **Overlays para OBS → Marca**, con su tamaño, tono y esquina: copia la dirección y añádela en OBS como **Navegador**, o muéstrala en una ventana aparte y captúrala.
+
+Al pulsar **Conectar**, HiveShock te recuerda que la marca se vea en tu directo.
 
 ## Opción 3: un texto
 
