@@ -172,6 +172,7 @@ Brasil** (`/pt/juegos/`). Las rutas son las mismas en todos los idiomas para que
 | Guía de uso de la app | `src/content/guia/` y sus capturas con `tools/capturas-app/` (ver «Guía de uso») |
 | Aviso legal | `src/i18n/ui/es.ts` → `legal.sections` (y en `en.ts`/`pt.ts`); cambia `site.legalUpdated` al editarlo |
 | Licencia y crédito en directos | Las condiciones, en `legal.sections` (`licencia` y `credito`); los pasos, en `src/content/guia/*/credito.md`; los sellos, en `public/brand/hiveshock-credito-*.png` |
+| Felicitación navideña | Fechas en `site.holiday` (`src/config/site.ts`); textos en `src/i18n/ui/*.ts` → `holiday`. Los nombres del árbol salen de `src/data/credits.json` y se barajan cada vez que se abre. Se abre una vez por persona, antes que nada, en la primera página que visite, y deja una franja para volver a verla |
 | Ocultar las descargas de los ports | `site.showPortDownloads = false` |
 | **Google Analytics 4** | Variable de repo `PUBLIC_GA_ID` (`G-XXXXXXXXXX`, Settings → Variables). Sin ella no se carga nada. Lógica en `src/scripts/analytics.ts` y `src/lib/analytics.ts`; banner en `ConsentBanner.astro` |
 

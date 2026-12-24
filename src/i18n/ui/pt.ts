@@ -49,6 +49,20 @@ export const pt: Dict = {
     reject: 'Recusar',
     accept: 'Aceitar',
   },
+  holiday: {
+    label: 'Mensagem de Natal',
+    strip: 'Boas festas! Obrigado por fazer parte da colmeia.',
+    open: 'Ler a mensagem',
+    title: 'Feliz Natal, colmeia!',
+    text: [
+      'Obrigado a quem apoiou o projeto com uma doação e a quem apoia usando nas lives, compartilhando, testando ou recomendando. Cada ajuda conta, e o HiveShock e o HiveBuzz continuam crescendo graças a vocês.',
+      'Nesta árvore estão algumas das pessoas que ajudaram. Se você deu seu apoio e não vê seu nome, a célula dourada é sua.',
+    ],
+    you: 'E você!',
+    treeLabel: 'Pessoas que ajudaram o projeto',
+    sign: 'Boas festas,',
+    credits: 'Ver créditos',
+  },
   thanks: {
     titleBefore: 'O download do ',
     titleAfter: ' começou',

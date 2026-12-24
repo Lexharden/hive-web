@@ -49,6 +49,20 @@ export const en: Dict = {
     reject: 'Decline',
     accept: 'Accept',
   },
+  holiday: {
+    label: 'Holiday greeting',
+    strip: 'Happy holidays! Thank you for being part of the hive.',
+    open: 'Read the message',
+    title: 'Merry Christmas, hive!',
+    text: [
+      'Thank you to everyone who has supported the project with a donation, and to everyone who supports it by using it on stream, sharing it, testing it or recommending it. Every bit of help counts, and HiveShock and HiveBuzz keep growing because of you.',
+      'This tree carries the names of some of the people who have helped. If you gave your support and don’t see your name, the golden cell is yours.',
+    ],
+    you: 'And you!',
+    treeLabel: 'People who have helped the project',
+    sign: 'Happy holidays,',
+    credits: 'See the credits',
+  },
   thanks: {
     titleBefore: 'Your ',
     titleAfter: ' download has started',

@@ -39,10 +39,10 @@ function combLines(x0, y0, x1, y1, r, color, width) {
 
 /**
  * Abeja de caricatura mirando a la derecha, centrada en (0,0), unos 44×36 de tamaño.
- * opts.crown: corona de reina. opts.drop: lleva una gota de miel.
+ * opts.crown: corona de reina. opts.drop: lleva una gota de miel. opts.santa: gorro navideño.
  */
 export function bee(uid, opts = {}) {
-  const { crown = false, drop = false } = opts;
+  const { crown = false, drop = false, santa = false } = opts;
   const id = `bb-${uid}`;
   return `
   <g>
@@ -56,13 +56,13 @@ export function bee(uid, opts = {}) {
       <rect x="0" y="-10" width="4.6" height="24"/>
     </g>
     <ellipse cx="0" cy="2" rx="15" ry="11" fill="none" stroke="${C.ink}" stroke-width="3"/>
-    ${crown ? '' : `<path d="M14 -6 q1.5 -7 6.5 -9.5 M18 -4 q4.5 -5 9.5 -5" fill="none" stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round"/>
+    ${crown || santa ? '' : `<path d="M14 -6 q1.5 -7 6.5 -9.5 M18 -4 q4.5 -5 9.5 -5" fill="none" stroke="${C.ink}" stroke-width="2.2" stroke-linecap="round"/>
     <circle cx="20.5" cy="-15.5" r="2.1" fill="${C.ink}"/><circle cx="27.5" cy="-9" r="2.1" fill="${C.ink}"/>`}
     <circle cx="17" cy="1" r="7.6" fill="${C.ink}"/>
     <circle cx="19.6" cy="-0.6" r="2.4" fill="${C.paper}"/>
     <circle cx="20.2" cy="-1" r="1" fill="${C.ink}"/>
     ${drop ? `<path d="M2 14 C2 14 -4 21 -4 25 a6 6 0 0 0 12 0 C8 21 2 14 2 14 Z" fill="${C.honey}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/><path d="M0 23.5 a2.4 2.4 0 0 0 1.6 2.6" fill="none" stroke="${C.paper}" stroke-width="1.6" stroke-linecap="round"/>` : ''}
-    ${crown ? `<path d="M8.5 -5 L8 -18.5 L12.8 -12 L17 -22 L21.2 -12 L26 -18.5 L25.5 -5 Z" fill="${C.honey}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="-9" r="2" fill="${C.ember}" stroke="${C.ink}" stroke-width="1.2"/><circle cx="8" cy="-19" r="1.6" fill="${C.honey}" stroke="${C.ink}" stroke-width="1.2"/><circle cx="17" cy="-22.5" r="1.6" fill="${C.honey}" stroke="${C.ink}" stroke-width="1.2"/><circle cx="26" cy="-19" r="1.6" fill="${C.honey}" stroke="${C.ink}" stroke-width="1.2"/>` : ''}
+    ${crown ? `<path d="M8.5 -5 L8 -18.5 L12.8 -12 L17 -22 L21.2 -12 L26 -18.5 L25.5 -5 Z" fill="${C.honey}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/><circle cx="17" cy="-9" r="2" fill="${C.ember}" stroke="${C.ink}" stroke-width="1.2"/><circle cx="8" cy="-19" r="1.6" fill="${C.honey}" stroke="${C.ink}" stroke-width="1.2"/><circle cx="17" cy="-22.5" r="1.6" fill="${C.honey}" stroke="${C.ink}" stroke-width="1.2"/><circle cx="26" cy="-19" r="1.6" fill="${C.honey}" stroke="${C.ink}" stroke-width="1.2"/>` : ''}${santa ? `<path d="M9.5 -5 C10 -16 17 -22 28 -17 C24.5 -15 24.5 -10 25 -4 Z" fill="${C.ember}" stroke="${C.ink}" stroke-width="2.4" stroke-linejoin="round"/><rect x="7" y="-8" width="20.5" height="6" rx="3" fill="${C.paper}" stroke="${C.ink}" stroke-width="2"/><circle cx="28.5" cy="-16" r="3.6" fill="${C.paper}" stroke="${C.ink}" stroke-width="2"/>` : ''}
   </g>`;
 }
 
