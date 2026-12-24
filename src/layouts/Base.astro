@@ -6,6 +6,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import DownloadThanks from '../components/DownloadThanks.astro';
+import Holiday from '../components/Holiday.astro';
 import ConsentBanner from '../components/ConsentBanner.astro';
 import { site } from '../config/site';
 import { useI18n, locales, localeMeta, localizePath, stripLocale, defaultLocale, type Locale } from '../i18n';
@@ -91,6 +92,7 @@ const clientI18n = { locale, dateLocale: meta.dateLocale, theApp: t.thanks.theAp
   <body>
     <script type="application/json" id="hive-i18n" set:html={JSON.stringify(clientI18n)} />
     <a class="skip" href="#contenido">{t.common.skip}</a>
+    {!standalone && <Holiday />}
     <Header />
     <main id="contenido">
       <slot />

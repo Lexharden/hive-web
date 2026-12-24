@@ -54,6 +54,20 @@ export const es = {
     reject: 'Rechazar',
     accept: 'Aceptar',
   },
+  holiday: {
+    label: 'Felicitación navideña',
+    strip: '¡Felices fiestas! Gracias por ser parte de la colmena.',
+    open: 'Leer el mensaje',
+    title: '¡Feliz Navidad, colmena!',
+    text: [
+      'Gracias a quienes han apoyado el proyecto con una donación, y a quienes lo apoyan usándolo en sus directos, compartiéndolo, probándolo o recomendándolo. Cada ayuda cuenta, y HiveShock y HiveBuzz siguen creciendo gracias a ustedes.',
+      'En este árbol están algunas de las personas que han ayudado. Si diste tu apoyo y no ves tu nombre, la celda dorada es tuya.',
+    ],
+    you: '¡Y tú!',
+    treeLabel: 'Personas que han ayudado al proyecto',
+    sign: 'Felices fiestas,',
+    credits: 'Ver créditos',
+  },
   thanks: {
     titleBefore: 'Tu descarga de ',
     titleAfter: ' empezó',

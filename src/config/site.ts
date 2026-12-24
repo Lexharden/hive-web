@@ -27,6 +27,11 @@ export const site = {
   showPortDownloads: true,
   /** Mostrar patrocinadores (franja de la portada, bloque, nivel Reina y su pregunta en /apoyar/). Temporalmente oculto. */
   showSponsors: false,
+  /**
+   * Felicitación navideña (components/Holiday.astro): primer y último día, los dos incluidos, en la fecha de quien visita.
+   * Aparece y se quita sola. Para el próximo año basta con cambiar las fechas.
+   */
+  holiday: { from: '2026-12-24', to: '2027-01-06' },
 };
 
 export type AppId = 'hiveshock' | 'hivebuzz';
